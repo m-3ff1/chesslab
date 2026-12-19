@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>ChessLab</title>
+    <meta name="description" content="Free, open-source chess analysis and training that runs in your browser. Your games stay on your device." />
+    <meta name="theme-color" content="#27322c" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <meta property="og:title" content="ChessLab" />
+    <meta property="og:description" content="Analyze your games with Stockfish, train on your own mistakes and keep an opening repertoire — all locally in your browser." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="./social-preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://lichess.org https://explorer.lichess.ovh https://tablebase.lichess.ovh https://api.chess.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
+    <script src="./theme-init.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>ChessLab needs JavaScript to run the chess engine and store your games locally.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

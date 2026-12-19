@@ -1,0 +1,13 @@
+node_modules
+dist
+dist-*
+coverage
+playwright-report
+test-results
+perf-data
+*.log
+.DS_Store
+.env*
+scripts/.flow-tmp.mjs
+public/engine/*.js
+public/engine/*.wasm

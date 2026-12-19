@@ -1,0 +1,7 @@
+{
+ "input": "data/raw/seed-puzzles.tsv",
+ "format": "seed",
+ "verified": true,
+ "valid": 1200,
+ "rejected": []
+}

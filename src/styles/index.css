@@ -1,0 +1,156 @@
+@import "tailwindcss";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/source-serif-4";
+@import "chessground/assets/chessground.base.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * ChessLab tokens. Cool slate paper, green-black ink and a single
+ * fountain-pen blue. Structure comes from hairline rules, not cards.
+ */
+:root {
+  --bg: #eef0ec;
+  --surface: #f8f9f6;
+  --surface-2: #e5e9e2;
+  --surface-3: #d9ded6;
+  --ink: #1c2420;
+  --ink-2: #4a554f;
+  --ink-3: #737e78;
+  --rule: #cdd4cc;
+  --rule-strong: #aab3ab;
+  --accent: #2d58b5;
+  --accent-soft: #dfe6f5;
+  --accent-ink: #ffffff;
+  --good: #2c7a55;
+  --best: #2c7a55;
+  --excellent: #4d8f6c;
+  --inaccuracy: #b07d12;
+  --mistake: #c4612a;
+  --blunder: #b3302a;
+  --book: #8a6d4b;
+  --focus: #2d58b5;
+  --eval-white: #f6f6f1;
+  --eval-black: #2b302d;
+  color-scheme: light;
+}
+.dark {
+  --bg: #151917;
+  --surface: #1c211f;
+  --surface-2: #252b28;
+  --surface-3: #2f3632;
+  --ink: #e1e6e0;
+  --ink-2: #a9b2ac;
+  --ink-3: #7b857f;
+  --rule: #313936;
+  --rule-strong: #47514c;
+  --accent: #8aa8ee;
+  --accent-soft: #24304a;
+  --accent-ink: #10172a;
+  --good: #6cc29a;
+  --best: #6cc29a;
+  --excellent: #8fc9a9;
+  --inaccuracy: #e0b04a;
+  --mistake: #ef8a52;
+  --blunder: #ef6b62;
+  --book: #c4a27c;
+  --focus: #8aa8ee;
+  --eval-white: #e8e9e3;
+  --eval-black: #0e1110;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Source Serif 4 Variable", Georgia, serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-good: var(--good);
+  --color-inaccuracy: var(--inaccuracy);
+  --color-mistake: var(--mistake);
+  --color-blunder: var(--blunder);
+  --color-book: var(--book);
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-md: 16px;
+  --text-lg: 19px;
+  --text-xl: 23px;
+  --text-2xl: 28px;
+  --radius-sm: 3px;
+  --radius: 4px;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  font-feature-settings: "tnum" 0;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+.tabular { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+::selection { background: var(--accent-soft); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Notation set like a printed chess book. */
+.notation { font-family: var(--font-serif); font-size: 15px; line-height: 1.6; }
+.prose-note { font-family: var(--font-serif); font-size: 16px; line-height: 1.65; max-width: 68ch; }
+.prose-note h1, .prose-note h2, .prose-note h3 { font-family: var(--font-serif); font-weight: 600; line-height: 1.25; margin: 1.2em 0 0.4em; }
+.prose-note h1 { font-size: 23px; } .prose-note h2 { font-size: 19px; } .prose-note h3 { font-size: 16px; }
+.prose-note p { margin: 0.6em 0; }
+.prose-note ul, .prose-note ol { padding-left: 1.4em; margin: 0.5em 0; }
+.prose-note ul { list-style: disc; } .prose-note ol { list-style: decimal; }
+.prose-note a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.prose-note code { font-size: 0.88em; background: var(--surface-2); padding: 0 3px; border-radius: 2px; }
+.prose-note blockquote { border-left: 2px solid var(--rule-strong); padding-left: 12px; color: var(--ink-2); }
+.prose-note table { border-collapse: collapse; } .prose-note td, .prose-note th { border-bottom: 1px solid var(--rule); padding: 4px 10px 4px 0; text-align: left; }
+
+/* ---- Chessboard ---- */
+.cl-board { position: relative; width: 100%; aspect-ratio: 1 / 1; user-select: none; touch-action: none; }
+.cl-board .cg-wrap { width: 100%; height: 100%; }
+.cl-board cg-board { background-image: var(--board-image); background-size: cover; border-radius: 1px; }
+.cl-board cg-board square.last-move { background-color: var(--board-last, rgba(205, 210, 106, 0.45)); }
+.cl-board cg-board square.selected { background-color: rgba(45, 88, 181, 0.35); }
+.cl-board cg-board square.move-dest { background: radial-gradient(rgba(28, 36, 32, 0.32) 19%, rgba(0, 0, 0, 0) 20%); }
+.cl-board cg-board square.oc.move-dest { background: radial-gradient(transparent 0%, transparent 79%, rgba(28, 36, 32, 0.3) 80%); }
+.cl-board cg-board square.move-dest:hover { background: rgba(45, 88, 181, 0.25); }
+.cl-board cg-board square.check { background: radial-gradient(ellipse at center, rgba(220, 40, 30, 0.9) 0%, rgba(200, 30, 20, 0.55) 30%, rgba(170, 0, 0, 0) 70%); }
+.cl-board cg-board square.premove-dest { background: radial-gradient(rgba(20, 30, 85, 0.5) 22%, transparent 0); }
+.cl-board coords { opacity: 1; font-family: var(--font-sans); font-weight: 600; font-size: clamp(8px, 1.5vmin, 11px); }
+.cl-board coords.ranks { left: 3px; top: 2px; height: 100%; width: auto; }
+.cl-board coords.ranks coord { transform: none; flex: 1 1 0; }
+.cl-board coords.files { left: 0; bottom: 1px; height: auto; width: 100%; text-align: right; text-transform: lowercase; }
+.cl-board coords.files coord { flex: 1 1 0; padding-right: 3px; }
+/* a1 is dark: the first coordinate in each strip sits on a dark square in both orientations. */
+.cl-board coords coord { color: var(--coord-light); }
+.cl-board coords coord:nth-child(2n) { color: var(--coord-dark); }
+.cl-board piece { background-size: cover; }
+.cl-board .cg-shapes, .cl-board .cg-custom-svgs { opacity: 0.85; }
+.cl-board piece.ghost { opacity: 0.35; }
+
+/* Scrollbars that do not shout. */
+* { scrollbar-width: thin; scrollbar-color: var(--rule-strong) transparent; }
+
+/* Chart series (validated reference palette, slots 1-4; dark steps for the dark surface). */
+:root { --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600; --series-single: var(--accent); }
+.dark { --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05; }

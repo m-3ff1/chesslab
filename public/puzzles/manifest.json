@@ -1,0 +1,104 @@
+{
+ "version": 1,
+ "generated": "2026-12-19",
+ "source": "Lichess puzzle database (CC0), 1,200-puzzle subset extracted by the Chess37 project (MIT)",
+ "sourceUrl": "https://database.lichess.org/#puzzles",
+ "ratingNote": "Ratings are the difficulty values recorded in the seed subset, derived from Lichess puzzle ratings.",
+ "verification": "Stockfish 19 lite, depth 12; first move must be best or lose at most 8% expected score.",
+ "total": 1200,
+ "rejected": 0,
+ "packs": [
+  {
+   "id": "b0",
+   "file": "pack-b0.json",
+   "label": "Under 1200",
+   "min": 0,
+   "max": 1199,
+   "count": 300,
+   "themes": {
+    "mateIn1": 25,
+    "fork": 25,
+    "mateIn2": 25,
+    "defensiveMove": 25,
+    "rookEndgame": 25,
+    "deflection": 25,
+    "discoveredAttack": 25,
+    "promotion": 25,
+    "pin": 25,
+    "sacrifice": 25,
+    "mate": 28,
+    "intermezzo": 25,
+    "quietMove": 25
+   }
+  },
+  {
+   "id": "b1",
+   "file": "pack-b1.json",
+   "label": "1200–1599",
+   "min": 1200,
+   "max": 1599,
+   "count": 300,
+   "themes": {
+    "rookEndgame": 25,
+    "mateIn2": 25,
+    "fork": 25,
+    "mateIn1": 25,
+    "discoveredAttack": 25,
+    "sacrifice": 25,
+    "pin": 25,
+    "deflection": 25,
+    "defensiveMove": 25,
+    "promotion": 25,
+    "quietMove": 25,
+    "intermezzo": 25,
+    "mate": 16
+   }
+  },
+  {
+   "id": "b2",
+   "file": "pack-b2.json",
+   "label": "1600–1999",
+   "min": 1600,
+   "max": 1999,
+   "count": 300,
+   "themes": {
+    "fork": 25,
+    "rookEndgame": 25,
+    "quietMove": 25,
+    "deflection": 25,
+    "pin": 25,
+    "discoveredAttack": 25,
+    "sacrifice": 25,
+    "defensiveMove": 25,
+    "mateIn1": 25,
+    "mateIn2": 25,
+    "intermezzo": 25,
+    "promotion": 25,
+    "mate": 15
+   }
+  },
+  {
+   "id": "b3",
+   "file": "pack-b3.json",
+   "label": "2000+",
+   "min": 2000,
+   "max": 9999,
+   "count": 300,
+   "themes": {
+    "pin": 25,
+    "quietMove": 25,
+    "defensiveMove": 25,
+    "deflection": 25,
+    "sacrifice": 25,
+    "rookEndgame": 25,
+    "fork": 25,
+    "mate": 12,
+    "discoveredAttack": 25,
+    "promotion": 25,
+    "mateIn2": 25,
+    "intermezzo": 25,
+    "mateIn1": 25
+   }
+  }
+ ]
+}

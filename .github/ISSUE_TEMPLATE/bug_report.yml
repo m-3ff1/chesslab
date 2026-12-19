@@ -1,0 +1,28 @@
+name: Bug report
+description: Something in ChessLab does not work as described.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: position
+    attributes:
+      label: Position or game
+      description: A FEN or PGN that reproduces it, if relevant. Remove anything you consider private.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Firefox 133 on Windows 11, Safari on iPhone 15…
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: ChessLab version
+      description: Shown at the top of the About page.

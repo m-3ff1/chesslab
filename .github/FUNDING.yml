@@ -1,0 +1,9 @@
+# Donation links shown by GitHub's "Sponsor" button.
+# No funding destinations are configured. Uncomment and fill in only accounts
+# that actually exist, and mirror them in src/config/project.ts so the app's
+# Support page shows the same links.
+#
+# github: [your-github-username]
+# open_collective: your-collective
+# liberapay: your-username
+# ko_fi: your-username
