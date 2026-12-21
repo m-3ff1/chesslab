@@ -1,7 +1,20 @@
+import { useEffect } from 'react';
 import { Link, useRouteError } from 'react-router';
+import { isStaleChunkError, reloadForNewVersion } from './staleChunks';
 
 export function RouteError({ notFound }: { notFound?: boolean }) {
   const err = useRouteError() as Error | undefined;
+  const stale = !notFound && isStaleChunkError(err?.message);
+  useEffect(() => {
+    if (stale) reloadForNewVersion();
+  }, [stale]);
+  if (stale)
+    return (
+      <div className="mx-auto max-w-xl px-6 py-16">
+        <h1 className="text-lg font-semibold">ChessLab has been updated</h1>
+        <p className="mt-2 text-sm text-ink-2">Loading the new version. If this page stays, reload it.</p>
+      </div>
+    );
   return (
     <div className="mx-auto max-w-xl px-6 py-16">
       <h1 className="text-lg font-semibold">{notFound ? 'This page does not exist' : 'Something broke on this page'}</h1>
