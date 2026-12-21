@@ -7,6 +7,8 @@ export interface BoardTheme {
 }
 
 export const BOARD_THEMES: BoardTheme[] = [
+  { id: 'nebula', name: 'Nebula', light: '#c7bcf0', dark: '#7a5fcf', lastMove: 'rgba(255, 79, 163, 0.42)' },
+  { id: 'synth', name: 'Synthwave', light: '#9fd6e8', dark: '#3d6f9e', lastMove: 'rgba(182, 255, 59, 0.42)' },
   { id: 'slate', name: 'Slate', light: '#d9dfd4', dark: '#7f9588', lastMove: 'rgba(214, 196, 92, 0.5)' },
   { id: 'walnut', name: 'Walnut', light: '#e6d4b6', dark: '#a87e56', lastMove: 'rgba(196, 200, 80, 0.5)' },
   { id: 'vinyl', name: 'Club vinyl', light: '#eaecd5', dark: '#6f8e5d', lastMove: 'rgba(214, 214, 80, 0.55)' },

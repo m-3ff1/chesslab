@@ -13,8 +13,9 @@ interface PrefsState {
 
 function applyTheme(t: Prefs['theme']) {
   if (typeof document === 'undefined') return;
-  const dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const dark = t === 'dark' || t === 'arcade' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.classList.toggle('dark', dark);
+  document.documentElement.classList.toggle('arcade', t === 'arcade');
   try {
     localStorage.setItem('chesslab.theme', JSON.stringify(t));
   } catch {

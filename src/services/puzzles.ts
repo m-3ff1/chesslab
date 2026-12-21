@@ -1,7 +1,9 @@
 import { z } from 'zod';
 import { db } from '@/data/db';
 import { applyEffects, put, type Effect } from '@/data/effects';
-import type { PuzzleAttemptRecord, PuzzleRatingState, PuzzleRecord, SkillObservationRecord } from '@/data/models';
+import type { PuzzleAttemptRecord, PuzzleRatingState, PuzzleRecord, SkillObservationRecord, TrainingItemRecord } from '@/data/models';
+import { newSrsState } from '@/domain/srs/sm2';
+import { positionKey } from '@/domain/chess/position';
 import { DEFAULT_GLICKO, updateGlicko } from '@/domain/rating/glicko2';
 import { hashId } from '@/domain/hash';
 import { dailyIndex, localDateKey } from '@/domain/daily/seed';
@@ -100,8 +102,9 @@ async function recentIds(limit = 400): Promise<Set<string>> {
  * Next rated puzzle: the unseen puzzle closest to the player's rating,
  * widening the window until something is found.
  */
-export async function nextRatedPuzzle(rating: number, theme: string | null): Promise<PuzzleRecord | null> {
+export async function nextRatedPuzzle(rating: number, theme: string | null, exclude: ReadonlySet<string> = new Set()): Promise<PuzzleRecord | null> {
   const seen = await recentIds();
+  for (const id of exclude) seen.add(id);
   for (const window of [100, 200, 400, 800, 3000]) {
     const list = await db.puzzles.where('rating').between(rating - window, rating + window, true, true).filter((p) => p.source === 'pack' && !seen.has(p.id) && (!theme || p.themes.includes(theme))).limit(60).toArray();
     if (list.length) return list[Math.floor(Math.random() * list.length)]!;
@@ -169,3 +172,16 @@ export async function recordAttempt(a: AttemptInput): Promise<{ before: number; 
   await applyEffects(effects);
   return { before: state.rating, after: next?.rating ?? null };
 }
+
+/** Adds a missed puzzle to the spaced-repetition queue (once). */
+export async function scheduleMissed(p: PuzzleRecord) {
+  const now = Date.now();
+  const item: TrainingItemRecord = {
+    id: hashId('ti', `puzzle:${p.id}`), kind: 'puzzle', refId: p.id, nodeId: null, positionKey: positionKey(p.fen), fen: p.fen, answers: [p.solution[0]!], context: [],
+    label: `Missed puzzle: ${p.themes.slice(0, 2).map(themeLabel).join(', ')}`, skills: p.themes.map((t) => `tactic.${t}`), srs: newSrsState(now), due: now, createdAt: now,
+    sourceGameId: p.gameId, sourcePly: p.ply, suspended: 0,
+  };
+  const exists = await db.trainingItems.get(item.id);
+  if (!exists) await applyEffects([put('trainingItems', item)]);
+}
+

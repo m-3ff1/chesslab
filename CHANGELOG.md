@@ -2,6 +2,13 @@
 
 All notable changes are listed here. Versions follow semantic versioning.
 
+## 0.3.0 — 2026-12-21
+
+* New default look, Arcade night: deep indigo, neon violet and pink, lime for wins, rounded Nunito type, glowing boards and chunky buttons. New Nebula and Synthwave boards. The original design stays in Settings as Classic light, dark or system. Saved settings that were still on the old defaults move to Arcade once; an explicit light or dark choice is kept.
+* Puzzle feed, now the default puzzle mode: one rated puzzle per screen, scroll or swipe (or press ↓) for the next. A HUD with your run, rating and session XP; a SOLVED or MISSED stamp; auto-next after a solve (can be turned off); hint, solution, save, share and next on a side rail.
+* Fever: 5 clean solves in a row doubles puzzle XP, 10 triples it, with a pulsing board and a FEVER badge. Breaking a run of 2 or more shows "streak lost".
+* A tab left open across a new deployment now reloads into the new version instead of showing an error when it opens a page it hadn't loaded yet.
+
 ## 0.2.0 — 2026-12-21
 
 Practice that feels like a game.

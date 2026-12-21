@@ -36,9 +36,10 @@ export function SettingsPage() {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="Theme">
                 <Select value={prefs.theme} onChange={(e) => update({ theme: e.target.value as 'system' })}>
-                  <option value="system">Follow the system</option>
-                  <option value="light">Light</option>
-                  <option value="dark">Dark</option>
+                  <option value="arcade">Arcade night</option>
+                  <option value="system">Classic, following the system</option>
+                  <option value="light">Classic light</option>
+                  <option value="dark">Classic dark</option>
                 </Select>
               </Field>
               <Field label={`Piece animation: ${prefs.animationMs} ms`}>

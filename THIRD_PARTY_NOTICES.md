@@ -21,6 +21,7 @@ compatible with GPL-3.0-or-later.
 | Puzzles | Lichess puzzle database | CC0 | `public/puzzles/` (built from `data/raw/seed-puzzles.tsv`) | https://database.lichess.org/#puzzles |
 | Puzzle subset extraction | Chess37 project contributors | MIT | `data/raw/seed-puzzles.tsv` | https://github.com/Kourosh37/chess-in-c |
 | Instrument Sans, Source Serif 4 | Rodrigo Fuenzalida; Adobe (Frank Grießhammer) | OFL-1.1 | bundled via @fontsource | https://fontsource.org |
+| Nunito (Arcade theme) | Vernon Adams, Cyreal, Jacques Le Bailly | OFL-1.1 | bundled via @fontsource-variable/nunito | https://fontsource.org/fonts/nunito |
 
 The GPL requires that the corresponding source of the distributed Stockfish
 binaries be available. The exact sources are the tagged releases linked above

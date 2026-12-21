@@ -21,15 +21,17 @@ server and no account: your games and notes stay on your device.
 | **Game review** | Every position analysed; moves classified by lost expected score; ChessLab accuracy, centipawn loss, accuracy per phase, turning points, the point where you left the opening book, time used per move when clocks exist, and an explanation for each mistake built from the engine line and detected tactics. One click turns mistakes into exercises and personal puzzles. |
 | **Opening explorer** | Move statistics from your own games, named-line continuations, and the Lichess database when it is reachable. Shows whether the position is in your repertoire. |
 | **Repertoire** | White and Black repertoires in chapters, PGN import/export, notes, preferred moves, transposition detection, coverage gaps from the opening book and from your own games, SM-2 practice with a reason shown for each card. |
-| **Puzzles** | Confetti when you solve, a streak flame that heats up, XP and levels. 1,200 Lichess puzzles in four rating packs, each re-verified with Stockfish; rated (Glicko-2), daily, by theme, streak, three-minute run, from your games, missed puzzles, bookmarks, history and shareable links. Alternative winning moves are checked with the engine. |
+| **Puzzles** | A scrolling puzzle feed: one puzzle per screen, swipe for the next, with fever multipliers for clean runs. Confetti when you solve, a streak flame that heats up, XP and levels. 1,200 Lichess puzzles in four rating packs, each re-verified with Stockfish; rated (Glicko-2), daily, by theme, streak, three-minute run, from your games, missed puzzles, bookmarks, history and shareable links. Alternative winning moves are checked with the engine. |
 | **Training plan** | A twelve-stage pipeline estimates weaknesses from reviewed games, puzzles and drills, then schedules 5–60 minute sessions. Each recommendation links to the games and puzzles behind it. |
 | **Endgames** | Nine drills from basic mates to Lucena and Philidor, with demonstrations, practice against Stockfish and exact results from the Lichess tablebase when online. |
 | **Studies** | Chapters with a board and move tree, Markdown notes with embedded diagrams, and links to games, reviews, puzzles and repertoires. |
 | **Performance** | Results by colour, speed and opening with 95% intervals, source ratings, puzzle rating, accuracy trend (reported as unclear unless it beats the margin), phase accuracy, themes, recurring mistakes, time management, consistency and records. |
 | **Academy** | Sixteen original lessons from the rules to analysing your own games, each with positions and checks; reading and passing are tracked separately. |
-| **Settings** | Effects (full, reduced or off), sound and the live coach; board and piece themes, light/dark, usernames, engine options, full or partial backups (checksummed zip), restore with a merge preview, PGN/JSON/CSV exports, a removable sample workspace. |
+| **Settings** | Arcade night (default) or the Classic look; effects (full, reduced or off), sound and the live coach; board and piece themes, light/dark, usernames, engine options, full or partial backups (checksummed zip), restore with a merge preview, PGN/JSON/CSV exports, a removable sample workspace. |
 
 <p>
+<img src="docs/screenshots/puzzle-feed.png" width="66%" alt="The puzzle feed in the Arcade theme: a solved puzzle stamped SOLVED with confetti, the run, rating and session XP at the top">
+<img src="docs/screenshots/puzzle-feed-mobile.png" width="22%" alt="The puzzle feed on a phone">
 <img src="docs/screenshots/coach.png" width="49%" alt="The live coach grading Qxf7# as a great move, with a particle burst on the square">
 <img src="docs/screenshots/puzzle-solved.png" width="49%" alt="Confetti and XP after solving the daily puzzle">
 <img src="docs/screenshots/analysis.png" width="49%" alt="Analysis board with three engine lines">

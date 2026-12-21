@@ -98,6 +98,31 @@ test('solving the daily puzzle celebrates and awards XP', async ({ page }) => {
   await expect(page.getByText(/32 of 100 XP today/)).toBeVisible();
 });
 
+test('the puzzle feed solves, stamps, counts XP and moves on', async ({ page }) => {
+  await page.goto('./#/puzzles');
+  const card = page.locator('section[data-puzzle-id]').filter({ hasText: 'Find the best move' }).first();
+  await expect(card).toBeVisible({ timeout: 30_000 });
+  const id = (await card.getAttribute('data-puzzle-id'))!;
+  const pz = await page.evaluate(async (pid) => {
+    const req = indexedDB.open('chesslab');
+    const dbh: IDBDatabase = await new Promise((res) => (req.onsuccess = () => res(req.result)));
+    return new Promise<{ fen: string; solution: string[] }>((res) => {
+      const q = dbh.transaction('puzzles').objectStore('puzzles').get(pid);
+      q.onsuccess = () => res(q.result);
+    });
+  }, id);
+  const o = pz.fen.split(' ')[1] === 'w' ? 'white' : 'black';
+  for (let i = 0; i < pz.solution.length; i += 2) {
+    await page.waitForTimeout(500);
+    await clickMove(page, pz.solution[i]!.slice(0, 2), pz.solution[i]!.slice(2, 4), o);
+  }
+  await expect(page.locator(`section[data-puzzle-id="${id}"] .stamp`)).toHaveText('SOLVED');
+  await expect(page.getByText('1 solved')).toBeVisible();
+  await expect(page.locator('.feed').getByText('+12 XP', { exact: true })).toBeVisible();
+  // Auto-next scrolls to a different puzzle.
+  await expect(page.locator('section[data-puzzle-id]').filter({ hasText: 'Find the best move' }).first()).not.toHaveAttribute('data-puzzle-id', id, { timeout: 10_000 });
+});
+
 test('repertoire lines persist and become practice cards', async ({ page }) => {
   await page.goto('./#/repertoire');
   await page.getByRole('button', { name: 'New repertoire' }).first().click();

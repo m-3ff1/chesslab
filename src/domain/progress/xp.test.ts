@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { award, dayStreak, EMPTY_PROGRESS, levelCost, levelOf, parseProgress, xpFor } from './xp';
+import { award, dayStreak, feverMultiplier, EMPTY_PROGRESS, levelCost, levelOf, parseProgress, xpFor } from './xp';
 
 describe('levels', () => {
   it('starts at level 1 and rises with growing costs', () => {
@@ -17,7 +17,11 @@ describe('xp', () => {
     expect(xpFor({ kind: 'puzzle', success: true, hintUsed: false, daily: false, streak: 1 })).toBe(12);
     expect(xpFor({ kind: 'puzzle', success: true, hintUsed: true, daily: false, streak: 0 })).toBe(5);
     expect(xpFor({ kind: 'puzzle', success: true, hintUsed: false, daily: true, streak: 0 })).toBe(32);
-    expect(xpFor({ kind: 'puzzle', success: true, hintUsed: false, daily: false, streak: 10 })).toBe(32);
+    // 10 in a row: ×3 fever on the base, plus the milestone bonus.
+    expect(xpFor({ kind: 'puzzle', success: true, hintUsed: false, daily: false, streak: 10 })).toBe(36 + 20);
+    expect(xpFor({ kind: 'puzzle', success: true, hintUsed: false, daily: false, streak: 6 })).toBe(24);
+    expect(feverMultiplier(4)).toBe(1);
+    expect(feverMultiplier(5)).toBe(2);
     expect(xpFor({ kind: 'puzzle', success: false, hintUsed: false, daily: false, streak: 0 })).toBe(2);
   });
 

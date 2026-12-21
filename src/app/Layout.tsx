@@ -30,7 +30,7 @@ function NavList({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: (
                   className={({ isActive }) =>
                     cx(
                       'flex h-8 items-center gap-2.5 rounded-sm px-2 text-sm transition-colors',
-                      isActive ? 'bg-surface-3 font-medium text-ink' : 'text-ink-2 hover:bg-surface-2 hover:text-ink',
+                      isActive ? 'nav-active bg-surface-3 font-medium text-ink' : 'text-ink-2 hover:bg-surface-2 hover:text-ink',
                       collapsed && 'justify-center px-0',
                     )
                   }
@@ -94,7 +94,7 @@ export function Layout() {
           {!collapsed && (
             <NavLink to="/" className="flex items-center gap-2">
               <Logo className="h-5 w-5" />
-              <span className="font-serif text-md font-semibold">ChessLab</span>
+              <span className="logo-word font-serif text-md font-semibold">ChessLab</span>
             </NavLink>
           )}
           <IconButton label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} size="sm" onClick={() => update({ sidebarCollapsed: !collapsed })}>
@@ -117,7 +117,7 @@ export function Layout() {
         <header className="flex h-11 shrink-0 items-center justify-between border-b border-rule px-3 md:hidden">
           <NavLink to="/" className="flex items-center gap-2">
             <Logo className="h-5 w-5" />
-            <span className="font-serif text-md font-semibold">ChessLab</span>
+            <span className="logo-word font-serif text-md font-semibold">ChessLab</span>
           </NavLink>
           <div className="flex items-center gap-1">
             <ProgressPill />

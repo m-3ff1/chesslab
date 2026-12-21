@@ -13,8 +13,8 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 type Size = 'sm' | 'md';
 
 const VARIANT: Record<Variant, string> = {
-  primary: 'bg-accent text-accent-ink hover:brightness-110 active:brightness-95 border border-transparent',
-  secondary: 'bg-surface text-ink border border-rule-strong hover:bg-surface-2',
+  primary: 'btn-primary bg-accent text-accent-ink hover:brightness-110 active:brightness-95 border border-transparent',
+  secondary: 'btn-secondary bg-surface text-ink border border-rule-strong hover:bg-surface-2',
   ghost: 'text-ink-2 hover:text-ink hover:bg-surface-2 border border-transparent',
   danger: 'bg-surface text-blunder border border-rule-strong hover:bg-surface-2',
 };

@@ -25,31 +25,22 @@ type Phase = 'solving' | 'checking' | 'wrong' | 'solved' | 'shown';
 let seq = 0;
 const sameMove = (a: string, b: string) => a === b || (a.length === 4 && b.length === 5 && b.startsWith(a) && b[4] === 'q');
 
-/**
- * Plays a puzzle. The first wrong move counts as a failure (reported once);
- * the user can keep trying or view the solution afterwards. A different
- * move is accepted when it mates, or when Stockfish confirms it keeps a
- * winning position (≥ 90% expected score) — see docs/METRICS.md.
- */
-export function PuzzleSolver({
-  puzzle,
-  onResult,
-  onNext,
-  showMeta = true,
-  headline,
-  daily = false,
-  streak = 0,
-}: {
+export interface PuzzleSolveOptions {
   puzzle: PuzzleRecord;
   onResult: (r: SolveResult) => void;
-  onNext?: () => void;
-  showMeta?: boolean;
-  headline?: string;
   /** Today's daily puzzle earns bonus XP. */
   daily?: boolean;
-  /** Solves in a row before this puzzle (streak and timed modes); scales the celebration. */
+  /** Clean solves in a row before this puzzle (streak, timed and feed modes); scales the celebration and XP. */
   streak?: number;
-}) {
+}
+
+/**
+ * The puzzle rules, shared by every layout. The first wrong move counts as a
+ * failure (reported once); the user can keep trying or view the solution
+ * afterwards. A different move is accepted when it mates, or when Stockfish
+ * confirms it keeps a winning position (≥ 90% expected score) — see docs/METRICS.md.
+ */
+export function usePuzzleSolve({ puzzle, onResult, daily = false, streak = 0 }: PuzzleSolveOptions) {
   const solver = sideToMove(puzzle.fen);
   const [fen, setFen] = useState(puzzle.fen);
   const [last, setLast] = useState<string | null>(puzzle.lastMove);
@@ -62,7 +53,7 @@ export function PuzzleSolver({
   const [bookmarked, setBookmarked] = useState(Boolean(puzzle.bookmarked));
   const boardEl = useRef<HTMLDivElement | null>(null);
   const [shake, setShake] = useState(0);
-  const orientation = solver === 'w' ? 'white' : 'black';
+  const orientation: 'white' | 'black' = solver === 'w' ? 'white' : 'black';
 
   useEffect(() => {
     setFen(puzzle.fen);
@@ -194,6 +185,27 @@ export function PuzzleSolver({
   const hintShape = hint && expected && phase !== 'solved' && phase !== 'shown' ? [{ orig: parseUci(expected)!.from, brush: 'green' as const }] : [];
   const done = phase === 'solved' || phase === 'shown';
 
+  return { solver, orientation, fen, last, phase, step, hint, setHint, message, onMove, showSolution, retry, hintShape, done, shake, boardEl, bookmarked, setBookmarked };
+}
+
+export function PuzzleSolver({
+  puzzle,
+  onResult,
+  onNext,
+  showMeta = true,
+  headline,
+  daily = false,
+  streak = 0,
+}: {
+  puzzle: PuzzleRecord;
+  onResult: (r: SolveResult) => void;
+  onNext?: () => void;
+  showMeta?: boolean;
+  headline?: string;
+  daily?: boolean;
+  streak?: number;
+}) {
+  const { solver, orientation, fen, last, phase, hint, setHint, message, onMove, showSolution, retry, hintShape, done, shake, boardEl, bookmarked, setBookmarked } = usePuzzleSolve({ puzzle, onResult, daily, streak });
   return (
     <div className="flex h-full min-h-0 flex-col lg:flex-row">
       <div className="flex flex-col items-center p-2 md:p-4 lg:w-[min(60%,calc(100vh-40px))] lg:shrink-0">

@@ -1,25 +1,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Share2, Timer, Flame, CalendarDays, Target, Shapes, User, History, Bookmark, RotateCcw } from 'lucide-react';
+import { Zap, Share2, Timer, Flame, CalendarDays, Target, Shapes, User, History, Bookmark, RotateCcw } from 'lucide-react';
 import { PuzzleSolver, type SolveResult } from './PuzzleSolver';
 import { StreakFlame } from '@/fx/StreakFlame';
+import { PuzzleFeed } from './PuzzleFeed';
 import { db } from '@/data/db';
 import { applyEffects, put } from '@/data/effects';
-import type { PuzzleRecord, TrainingItemRecord } from '@/data/models';
-import { dailyPuzzle, ensurePack, ensurePacksFor, getRating, loadManifest, nextRatedPuzzle, recordAttempt, themeLabel, type PuzzleManifest } from '@/services/puzzles';
+import type { PuzzleRecord } from '@/data/models';
+import { dailyPuzzle, ensurePack, ensurePacksFor, getRating, loadManifest, nextRatedPuzzle, recordAttempt, scheduleMissed, themeLabel, type PuzzleManifest } from '@/services/puzzles';
 import { useDocumentTitle } from '@/app/hooks';
 import { Button, EmptyState, ErrorNote, Loading, cx } from '@/ui/primitives';
 import { copyText } from '@/app/files';
 import { localDateKey } from '@/domain/daily/seed';
-import { hashId } from '@/domain/hash';
-import { newSrsState } from '@/domain/srs/sm2';
-import { positionKey } from '@/domain/chess/position';
 import { localDay } from '@/services/imports';
 
-type Mode = 'rated' | 'theme' | 'streak' | 'timed' | 'daily' | 'personal' | 'review' | 'bookmarks' | 'history';
+type Mode = 'feed' | 'rated' | 'theme' | 'streak' | 'timed' | 'daily' | 'personal' | 'review' | 'bookmarks' | 'history';
 
 const MODES: { id: Mode; label: string; icon: typeof Target }[] = [
+  { id: 'feed', label: 'Puzzle feed', icon: Zap },
   { id: 'rated', label: 'Rated', icon: Target },
   { id: 'daily', label: 'Daily puzzle', icon: CalendarDays },
   { id: 'theme', label: 'By theme', icon: Shapes },
@@ -34,7 +33,7 @@ const MODES: { id: Mode; label: string; icon: typeof Target }[] = [
 export function PuzzlesPage() {
   useDocumentTitle('Puzzles');
   const [params, setParams] = useSearchParams();
-  const mode = (params.get('mode') as Mode) || 'rated';
+  const mode = (params.get('mode') as Mode) || 'feed';
   const sharedId = params.get('id');
   const setMode = (m: Mode) => setParams({ mode: m });
   const rating = useLiveQuery(() => getRating(), []);
@@ -60,7 +59,7 @@ export function PuzzlesPage() {
       </nav>
       <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
         {manifestError && <div className="p-4"><ErrorNote title="Puzzles could not be loaded" body={`${manifestError} Puzzles you already opened are still available offline.`} /></div>}
-        {sharedId ? <SharedPuzzle id={sharedId} /> : mode === 'rated' ? <RatedMode theme={null} /> : mode === 'theme' ? <ThemeMode manifest={manifest} /> : mode === 'streak' ? <StreakMode /> : mode === 'timed' ? <TimedMode /> : mode === 'daily' ? <DailyMode /> : mode === 'history' ? <HistoryMode /> : <ListMode mode={mode} />}
+        {sharedId ? <SharedPuzzle id={sharedId} /> : mode === 'feed' ? <PuzzleFeed /> : mode === 'rated' ? <RatedMode theme={null} /> : mode === 'theme' ? <ThemeMode manifest={manifest} /> : mode === 'streak' ? <StreakMode /> : mode === 'timed' ? <TimedMode /> : mode === 'daily' ? <DailyMode /> : mode === 'history' ? <HistoryMode /> : <ListMode mode={mode} />}
       </div>
     </div>
   );
@@ -73,17 +72,6 @@ function ShareButton({ puzzle }: { puzzle: PuzzleRecord }) {
       <Share2 className="h-3.5 w-3.5" /> Copy a link to this puzzle
     </button>
   );
-}
-
-async function scheduleMissed(p: PuzzleRecord) {
-  const now = Date.now();
-  const item: TrainingItemRecord = {
-    id: hashId('ti', `puzzle:${p.id}`), kind: 'puzzle', refId: p.id, nodeId: null, positionKey: positionKey(p.fen), fen: p.fen, answers: [p.solution[0]!], context: [],
-    label: `Missed puzzle: ${p.themes.slice(0, 2).map(themeLabel).join(', ')}`, skills: p.themes.map((t) => `tactic.${t}`), srs: newSrsState(now), due: now, createdAt: now,
-    sourceGameId: p.gameId, sourcePly: p.ply, suspended: 0,
-  };
-  const exists = await db.trainingItems.get(item.id);
-  if (!exists) await applyEffects([put('trainingItems', item)]);
 }
 
 function RatingDelta({ d }: { d: { before: number; after: number | null } | null }) {

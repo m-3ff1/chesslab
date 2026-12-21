@@ -2,8 +2,11 @@ import { z } from 'zod';
 
 export const PrefsSchema = z.object({
   version: z.literal(1).default(1),
-  theme: z.enum(['system', 'light', 'dark']).default('system'),
-  boardTheme: z.string().default('slate'),
+  /** 'arcade' is the default look; system/light/dark are the original quiet design. */
+  theme: z.enum(['arcade', 'system', 'light', 'dark']).default('arcade'),
+  /** Bumped when the default look changes, so stored defaults can follow. */
+  designVersion: z.number().default(2),
+  boardTheme: z.string().default('nebula'),
   pieceSet: z.string().default('cburnett'),
   animationMs: z.number().int().min(0).max(600).default(180),
   showCoordinates: z.boolean().default(true),
@@ -14,6 +17,8 @@ export const PrefsSchema = z.object({
   sound: z.boolean().default(true),
   /** Particle effects and celebrations. 'reduced' keeps labels and sounds but no particles or motion. */
   effects: z.enum(['full', 'reduced', 'off']).default('full'),
+  /** Scroll to the next puzzle in the feed shortly after a solve. */
+  feedAutoAdvance: z.boolean().default(true),
   /** Live move grading while playing the computer and in analysis. */
   coach: z.boolean().default(true),
   engine: z
@@ -51,7 +56,23 @@ export type Prefs = z.infer<typeof PrefsSchema>;
 export const DEFAULT_PREFS: Prefs = PrefsSchema.parse({});
 
 /** Validates stored or imported preferences, falling back field-by-field to defaults. */
-export function parsePrefs(raw: unknown): Prefs {
+/**
+ * Version 2 made the Arcade look the default. Settings saved before then
+ * that were still on the old defaults move to it; an explicit choice of
+ * light or dark, or of another board, is kept.
+ */
+export function migratePrefs(raw: unknown): unknown {
+  if (!raw || typeof raw !== 'object') return raw;
+  const o = { ...(raw as Record<string, unknown>) };
+  if (typeof o.designVersion === 'number' && o.designVersion >= 2) return o;
+  if (o.theme === undefined || o.theme === 'system') o.theme = 'arcade';
+  if (o.boardTheme === undefined || o.boardTheme === 'slate') o.boardTheme = 'nebula';
+  o.designVersion = 2;
+  return o;
+}
+
+export function parsePrefs(input: unknown): Prefs {
+  const raw = migratePrefs(input);
   const r = PrefsSchema.safeParse(raw ?? {});
   if (r.success) return r.data;
   // Keep what we can: drop invalid top-level keys one at a time.

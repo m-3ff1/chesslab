@@ -37,6 +37,13 @@ evaluation after it (both from the same engine settings).
 Game review uses only these classes. The live coach adds two more, defined
 below. Neither claims compatibility with any other site's categories.
 
+## Puzzle feed (`src/features/puzzles/PuzzleFeed.tsx`)
+
+The feed is rated puzzles, one per screen. Each new batch is picked near your
+rating at the moment it loads, so difficulty follows your results. Attempts
+are recorded exactly as in Rated mode; scrolling past a puzzle you haven't
+touched records nothing.
+
 ## Live coach (`src/domain/coach/coach.ts`)
 
 While you play the computer or try moves on the analysis board, a separate
@@ -62,9 +69,13 @@ XP comes only from practice in ChessLab and is never taken away.
 | Event | XP |
 |---|---|
 | Graded move | Brilliant 30, Great 20, Best 8, Excellent 6, Good 3, Book 1, Inaccuracy/Mistake/Blunder 1, Forced 0 |
-| Puzzle solved | 12, or 5 with a hint; +20 for today's daily puzzle; +2 × streak at every fifth puzzle in a row |
+| Puzzle solved | 12, or 5 with a hint, multiplied by fever (below); +20 for today's daily puzzle; +2 × streak at every fifth puzzle in a row |
 | Puzzle missed | 2 |
 | Finished game against the computer (at least one move each) | 25, plus 5 × level for a win |
+
+**Fever.** In the puzzle feed, streak and timed runs, clean solves in a row
+(no hint, no miss) multiply the base puzzle XP: ×2 from the 5th puzzle in a
+row, ×3 from the 10th. A miss, a hint or viewing the solution ends the run.
 
 Going from level L to L + 1 costs 100 + 50 × (L − 1) XP. Titles: Pawn (levels
 1–4), Knight (5–9), Bishop (10–14), Rook (15–19), Queen (20–29), King (30+).

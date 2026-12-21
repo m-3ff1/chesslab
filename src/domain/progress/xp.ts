@@ -34,11 +34,19 @@ export function xpFor(e: XpEvent): number {
       const base = e.hintUsed ? 5 : 12;
       const daily = e.daily ? 20 : 0;
       const milestone = e.streak > 0 && e.streak % 5 === 0 ? 2 * e.streak : 0;
-      return base + daily + milestone;
+      return base * feverMultiplier(e.streak) + daily + milestone;
     }
     case 'game':
       return 25 + (e.won ? 5 * e.level : 0);
   }
+}
+
+/**
+ * Fever: a run of clean solves multiplies the base puzzle XP.
+ * ×2 from the 5th puzzle in a row, ×3 from the 10th.
+ */
+export function feverMultiplier(streak: number): number {
+  return streak >= 10 ? 3 : streak >= 5 ? 2 : 1;
 }
 
 /** XP needed to go from level L to L + 1. */
