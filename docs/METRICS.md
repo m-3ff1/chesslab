@@ -34,8 +34,44 @@ evaluation after it (both from the same engine settings).
 | Mistake | loss ≤ 22% |
 | Blunder | loss > 22% |
 
-There is no "brilliant" class and no claim of compatibility with any other
-site's categories.
+Game review uses only these classes. The live coach adds two more, defined
+below. Neither claims compatibility with any other site's categories.
+
+## Live coach (`src/domain/coach/coach.ts`)
+
+While you play the computer or try moves on the analysis board, a separate
+Stockfish worker grades each of your moves at depth 13. The position before
+the move is analysed with two lines while you think; the position after it is
+analysed when the move lands. The classes above apply, plus:
+
+| Grade | Rule |
+|---|---|
+| Great | the played move is the engine's best, the second-best move is at least 10 points of expected score worse, and the second-best move is below 90% (when every move wins, there was nothing to find) |
+| Brilliant | loss ≤ 2, the move gives up at least two pawns of material along the engine's main line four plies deep (played move, reply, move, reply), and you still score ≥ 50% afterwards: a sound sacrifice |
+
+Depth 13 is shallower than a full review, so a live grade can differ from the
+review of the same game. The **combo** counts consecutive Excellent-or-better
+moves: Good, Book and Forced moves hold it, and inaccuracies, mistakes and
+blunders reset it to zero. Session accuracy is the mean move accuracy (see
+below) of graded moves, not counting book and forced moves.
+
+## XP, levels and streaks (`src/domain/progress/xp.ts`)
+
+XP comes only from practice in ChessLab and is never taken away.
+
+| Event | XP |
+|---|---|
+| Graded move | Brilliant 30, Great 20, Best 8, Excellent 6, Good 3, Book 1, Inaccuracy/Mistake/Blunder 1, Forced 0 |
+| Puzzle solved | 12, or 5 with a hint; +20 for today's daily puzzle; +2 × streak at every fifth puzzle in a row |
+| Puzzle missed | 2 |
+| Finished game against the computer (at least one move each) | 25, plus 5 × level for a win |
+
+Going from level L to L + 1 costs 100 + 50 × (L − 1) XP. Titles: Pawn (levels
+1–4), Knight (5–9), Bishop (10–14), Rook (15–19), Queen (20–29), King (30+).
+The daily goal is 100 XP. The day streak counts consecutive local days with
+any XP, ending today, or yesterday if nothing has been earned yet today.
+Progress is stored in the `meta` table under `progress` and is included in
+backups.
 
 ## ChessLab accuracy
 

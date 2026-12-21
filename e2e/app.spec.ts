@@ -61,6 +61,43 @@ test('daily puzzle loads deterministically', async ({ page }) => {
   await expect(page.getByText(/Lichess puzzle/)).toHaveText(first!);
 });
 
+test('the live coach rates a move against the computer and XP is earned', async ({ page }) => {
+  await page.goto('./#/play');
+  await page.getByRole('button', { name: 'Start game' }).click();
+  await clickMove(page, 'e2', 'e4');
+  await expect(page.locator('.coach-verdict')).toContainText('Book move', { timeout: 60_000 });
+  await expect(page.getByText('1 of 100 XP today')).toBeVisible();
+  // A one-move win from a set position is graded "great" (the only good move).
+  await page.goto('./#/play?fen=' + encodeURIComponent('r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4'));
+  await page.reload();
+  await page.getByRole('button', { name: 'Start game' }).click();
+  await clickMove(page, 'h5', 'f7');
+  await expect(page.locator('.coach-verdict')).toContainText('Great move', { timeout: 60_000 });
+  await expect(page.getByText('You won')).toBeVisible();
+});
+
+test('solving the daily puzzle celebrates and awards XP', async ({ page }) => {
+  await page.goto('./#/puzzles?mode=daily');
+  const label = (await page.getByText(/Lichess puzzle/).textContent())!;
+  const id = 'li_' + label.replace('Lichess puzzle', '').trim();
+  const pz = await page.evaluate(async (pid) => {
+    const req = indexedDB.open('chesslab');
+    const dbh: IDBDatabase = await new Promise((res) => (req.onsuccess = () => res(req.result)));
+    return new Promise<{ fen: string; solution: string[] }>((res) => {
+      const q = dbh.transaction('puzzles').objectStore('puzzles').get(pid);
+      q.onsuccess = () => res(q.result);
+    });
+  }, id);
+  const o = pz.fen.split(' ')[1] === 'w' ? 'white' : 'black';
+  for (let i = 0; i < pz.solution.length; i += 2) {
+    await expect(page.getByText(/(White|Black) to play/)).toBeVisible();
+    await page.waitForTimeout(500);
+    await clickMove(page, pz.solution[i]!.slice(0, 2), pz.solution[i]!.slice(2, 4), o);
+  }
+  await expect(page.getByText('Solved', { exact: true })).toBeVisible();
+  await expect(page.getByText(/32 of 100 XP today/)).toBeVisible();
+});
+
 test('repertoire lines persist and become practice cards', async ({ page }) => {
   await page.goto('./#/repertoire');
   await page.getByRole('button', { name: 'New repertoire' }).first().click();

@@ -21,6 +21,11 @@ import { applyEffects, put, del } from '@/data/effects';
 import { usePrefs } from '@/state/prefs';
 import { toast } from '@/state/toast';
 import { loadOpeningBook, type OpeningBook } from '@/domain/openings/openings';
+import { useMoveCoach } from '@/features/coach/useMoveCoach';
+import { CoachPanel } from '@/features/coach/CoachPanel';
+import { celebrateGrade } from '@/fx/celebrate';
+import { emitFx, squareCenter, centerOf } from '@/fx/bus';
+import { useProgress } from '@/state/progress';
 
 type Opponent = 'computer' | 'human';
 interface Setup {
@@ -66,6 +71,9 @@ export function PlayPage() {
   const t = useTree();
   const [, force] = useState(0);
   const turnStart = useRef<number>(Date.now());
+  const boardEl = useRef<HTMLDivElement | null>(null);
+  const coachOn = usePrefs((s) => s.prefs.coach);
+  const coach = useMoveCoach(coachOn);
 
   useEffect(() => {
     void db.meta.get(CURRENT_KEY).then((r) => {
@@ -94,6 +102,13 @@ export function PlayPage() {
       setLive(ended);
       setThinking(false);
       getEngine('play').cancelAll();
+      if (l.setup.opponent === 'computer' && mainlineFrom(tree).length >= 3) {
+        const won = result === (l.userColor === 'w' ? '1-0' : '0-1');
+        const xp = useProgress.getState().award({ kind: 'game', won, level: l.setup.level });
+        const c = centerOf(boardEl.current);
+        if (won) emitFx({ type: 'burst', preset: 'solveBig', x: c.x, y: c.y }, { type: 'sound', name: 'solve' }, { type: 'label', text: 'Victory!', x: c.x, y: c.y - 20, tone: 'gold', size: 'lg' });
+        emitFx({ type: 'label', text: `+${xp} XP`, x: c.x, y: c.y + 24, tone: 'accent', size: 'md' });
+      }
       const lvl = LEVELS[l.setup.level - 1]!;
       const tcObj = TIME_CONTROLS.find((x) => x.id === l.setup.tc)!;
       const comp = `ChessLab computer (level ${lvl.level})`;
@@ -164,9 +179,15 @@ export function PlayPage() {
       t.dispatch({ type: 'select', id: lastId });
       t.dispatch({ type: 'play', uci });
       setHint(null);
+      if (l.setup.opponent === 'computer' && mover === l.userColor) {
+        const orient = l.userColor === 'w' ? 'white' : 'black';
+        void coach.grade(fen, uci).then((g) => {
+          if (g) celebrateGrade(squareCenter(boardEl.current, g.square, orient), g.grade, g.combo, g.xp);
+        });
+      } else emitFx({ type: 'sound', name: uci.length === 5 || isCapture(fen, uci) ? 'capture' : 'move' });
       return nl;
     },
-    [fen, lastId, t],
+    [fen, lastId, t, coach],
   );
 
   // Computer reply.
@@ -201,6 +222,11 @@ export function PlayPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fen, live?.ended, live?.setup.opponent, live?.userColor]);
 
+  // Let the coach analyse the position while the user thinks.
+  useEffect(() => {
+    if (live && !live.ended && live.setup.opponent === 'computer' && turn === live.userColor && status.kind === 'ongoing') coach.prepare(fen);
+  }, [fen, live, turn, status.kind, coach]);
+
   // Persist after each move so a reload can resume.
   useEffect(() => {
     if (live && !live.ended) persist(live, t.tree);
@@ -228,6 +254,7 @@ export function PlayPage() {
     t.select(last);
     turnStart.current = Date.now();
     getEngine('play').newGame();
+    coach.reset();
     const l: Live = { setup, userColor, clocks: tc.base === null ? null : { w: tc.base * 1000, b: tc.base * 1000 }, inc: tc.inc, ended: null, startedAt: Date.now(), savedGameId: null };
     setLive(l);
     setResume(null);
@@ -247,6 +274,7 @@ export function PlayPage() {
     if (firstRemoved) t.dispatch({ type: 'delete', id: firstRemoved });
     getEngine('play').cancelAll();
     setThinking(false);
+    coach.clearLatest();
     turnStart.current = Date.now();
   };
 
@@ -284,6 +312,16 @@ export function PlayPage() {
     if (v === null) return null;
     return <span className={cx('rounded-sm px-2 py-0.5 font-semibold tabular', c === turn && !live?.ended ? 'bg-ink text-bg' : 'bg-surface-2 text-ink-2', v < 20000 && c === turn && 'bg-blunder text-white')}>{fmt(v)}</span>;
   };
+  // Keep the coach's badge on the user's move until the reply lands on that square.
+  const badge = useMemo(() => {
+    const g = coach.latest;
+    if (!g || !coachOn) return null;
+    if (viewingFen === g.fenAfter) return { square: g.square, grade: g.grade, id: g.id };
+    const at = line.find((id) => t.tree.nodes[id]!.fen === g.fenAfter);
+    const child = at ? t.tree.nodes[at]!.children[0] : undefined;
+    if (child && t.cursor === child && t.tree.nodes[child]!.uci?.slice(2, 4) !== g.square) return { square: g.square, grade: g.grade, id: g.id };
+    return null;
+  }, [coach.latest, coachOn, viewingFen, line, t.tree, t.cursor]);
   const top = orientation === 'white' ? 'b' : 'w';
   const bottom = top === 'w' ? 'b' : 'w';
   const nameOf = (c: 'w' | 'b') => (!live ? '' : live.setup.opponent === 'human' ? (c === 'w' ? 'White' : 'Black') : c === live.userColor ? 'You' : `Computer, level ${live.setup.level}`);
@@ -300,6 +338,8 @@ export function PlayPage() {
             interactive={canMove ? (live!.setup.opponent === 'human' ? 'turn' : live!.userColor === 'w' ? 'white' : 'black') : 'none'}
             onMove={(uci) => live && onMoveMade(uci, live)}
             autoShapes={hint ? [{ orig: hint.slice(0, 2) as never, dest: hint.slice(2, 4) as never, brush: 'green' }] : []}
+            badge={badge}
+            onElement={(el) => (boardEl.current = el)}
           />
           <div className="flex items-center justify-between"><CapturedBar fen={viewingFen} color={bottom} name={nameOf(bottom)} /><Clock c={bottom} /></div>
         </div>
@@ -307,6 +347,11 @@ export function PlayPage() {
       <div className="flex min-h-[380px] min-w-0 flex-1 flex-col border-rule bg-surface lg:border-l">
         {!live || live.ended ? (
           <div className="flex flex-col gap-4 overflow-y-auto px-4 py-4">
+            {live?.ended && live.setup.opponent === 'computer' && (coach.latest || coach.pending) && (
+              <div className="-mx-4 -mt-4">
+                <CoachPanel latest={coach.latest} pending={coach.pending} session={coach.session} />
+              </div>
+            )}
             {live?.ended && (
               <div className="border-b border-rule pb-4">
                 <p className="text-md font-semibold">{live.ended.result === '1/2-1/2' ? 'Draw' : live.ended.result === (live.userColor === 'w' ? '1-0' : '0-1') && live.setup.opponent === 'computer' ? 'You won' : live.setup.opponent === 'computer' ? 'You lost' : `${live.ended.result === '1-0' ? 'White' : 'Black'} won`} <span className="font-normal text-ink-2">— {live.ended.reason}</span></p>
@@ -324,6 +369,7 @@ export function PlayPage() {
                   <Button
                     variant="primary"
                     onClick={() => {
+                      coach.reset();
                       t.load(resume.tree);
                       t.select(mainlineFrom(resume.tree).at(-1)!);
                       turnStart.current = Date.now();
@@ -386,6 +432,7 @@ export function PlayPage() {
               <span>{thinking ? 'Computer is thinking…' : status.kind === 'ongoing' ? `${turn === 'w' ? 'White' : 'Black'} to move${status.inCheck ? ' — check' : ''}` : describeStatus(status)}</span>
               <span className="text-xs text-ink-3">{live.setup.opponent === 'computer' ? `Level ${live.setup.level}${live.setup.practice ? ', practice' : ''}` : 'Local game'}</span>
             </div>
+            {live.setup.opponent === 'computer' && <CoachPanel latest={coach.latest} pending={coach.pending} session={coach.session} />}
             <MoveList tree={t.tree} current={t.cursor} onSelect={t.select} className="min-h-[120px] flex-1" empty="Make your first move." />
             {!atEnd && <button type="button" className="border-t border-rule px-3 py-1.5 text-left text-xs text-accent hover:underline" onClick={() => t.select(lastId)}>You are looking at an earlier position. Return to the current one.</button>}
             <div className="flex flex-wrap gap-2 border-t border-rule px-3 py-2">
@@ -423,6 +470,14 @@ function OpeningPicker({ book, value, onChange }: { book: OpeningBook | null; va
       </Select>
     </div>
   );
+}
+
+function isCapture(fen: string, uci: string): boolean {
+  try {
+    return Boolean(new Chess(fen).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] as never }).captured);
+  } catch {
+    return false;
+  }
 }
 
 export { parseSinglePgn };

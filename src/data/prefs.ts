@@ -11,7 +11,11 @@ export const PrefsSchema = z.object({
   autoQueen: z.boolean().default(false),
   showEvalBar: z.boolean().default(true),
   showBestArrow: z.boolean().default(true),
-  sound: z.boolean().default(false),
+  sound: z.boolean().default(true),
+  /** Particle effects and celebrations. 'reduced' keeps labels and sounds but no particles or motion. */
+  effects: z.enum(['full', 'reduced', 'off']).default('full'),
+  /** Live move grading while playing the computer and in analysis. */
+  coach: z.boolean().default(true),
   engine: z
     .object({
       threads: z.number().int().min(1).max(32).default(1),

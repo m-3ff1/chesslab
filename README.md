@@ -15,21 +15,23 @@ server and no account: your games and notes stay on your device.
 | Section | What you get |
 |---|---|
 | **Today** | Daily plan, streak, daily puzzle, weekly comparison, recent games, milestones — all computed from your own activity. New users get an onboarding checklist instead. |
-| **Play** | Ten computer levels (Stockfish skill settings, not Elo claims), clocks, practice mode with takebacks and hints, draw claims, two players on one device, resume after reload. Finished games go to your library. |
+| **Play** | A live coach grades each of your moves as you play, with effects that get bigger for better moves and a combo for strong runs. Ten computer levels (Stockfish skill settings, not Elo claims), clocks, practice mode with takebacks and hints, draw claims, two players on one device, resume after reload. Finished games go to your library. |
 | **Analysis** | Stockfish 19 with up to five lines, best-move arrows, a variation tree, comments, NAGs, arrows and circles, position characteristics, opening names, FEN/PGN tools, position set-up, saved analyses and bookmarks. |
 | **Library** | Import PGN files (multi-game, drag and drop, up to 200 MB), pasted PGN, or your public games from Lichess and Chess.com by username. Deterministic deduplication, filters (player, result, colour, speed, ECO, dates, rating, accuracy, mistakes, analysis status), tags, collections, bulk review and export. |
 | **Game review** | Every position analysed; moves classified by lost expected score; ChessLab accuracy, centipawn loss, accuracy per phase, turning points, the point where you left the opening book, time used per move when clocks exist, and an explanation for each mistake built from the engine line and detected tactics. One click turns mistakes into exercises and personal puzzles. |
 | **Opening explorer** | Move statistics from your own games, named-line continuations, and the Lichess database when it is reachable. Shows whether the position is in your repertoire. |
 | **Repertoire** | White and Black repertoires in chapters, PGN import/export, notes, preferred moves, transposition detection, coverage gaps from the opening book and from your own games, SM-2 practice with a reason shown for each card. |
-| **Puzzles** | 1,200 Lichess puzzles in four rating packs, each re-verified with Stockfish; rated (Glicko-2), daily, by theme, streak, three-minute run, from your games, missed puzzles, bookmarks, history and shareable links. Alternative winning moves are checked with the engine. |
+| **Puzzles** | Confetti when you solve, a streak flame that heats up, XP and levels. 1,200 Lichess puzzles in four rating packs, each re-verified with Stockfish; rated (Glicko-2), daily, by theme, streak, three-minute run, from your games, missed puzzles, bookmarks, history and shareable links. Alternative winning moves are checked with the engine. |
 | **Training plan** | A twelve-stage pipeline estimates weaknesses from reviewed games, puzzles and drills, then schedules 5–60 minute sessions. Each recommendation links to the games and puzzles behind it. |
 | **Endgames** | Nine drills from basic mates to Lucena and Philidor, with demonstrations, practice against Stockfish and exact results from the Lichess tablebase when online. |
 | **Studies** | Chapters with a board and move tree, Markdown notes with embedded diagrams, and links to games, reviews, puzzles and repertoires. |
 | **Performance** | Results by colour, speed and opening with 95% intervals, source ratings, puzzle rating, accuracy trend (reported as unclear unless it beats the margin), phase accuracy, themes, recurring mistakes, time management, consistency and records. |
 | **Academy** | Sixteen original lessons from the rules to analysing your own games, each with positions and checks; reading and passing are tracked separately. |
-| **Settings** | Board and piece themes, light/dark, usernames, engine options, full or partial backups (checksummed zip), restore with a merge preview, PGN/JSON/CSV exports, a removable sample workspace. |
+| **Settings** | Effects (full, reduced or off), sound and the live coach; board and piece themes, light/dark, usernames, engine options, full or partial backups (checksummed zip), restore with a merge preview, PGN/JSON/CSV exports, a removable sample workspace. |
 
 <p>
+<img src="docs/screenshots/coach.png" width="49%" alt="The live coach grading Qxf7# as a great move, with a particle burst on the square">
+<img src="docs/screenshots/puzzle-solved.png" width="49%" alt="Confetti and XP after solving the daily puzzle">
 <img src="docs/screenshots/analysis.png" width="49%" alt="Analysis board with three engine lines">
 <img src="docs/screenshots/training.png" width="49%" alt="Training plan with estimated weaknesses">
 <img src="docs/screenshots/puzzles-dark.png" width="49%" alt="Daily puzzle in dark mode">

@@ -9,6 +9,9 @@ import { legalDests, sideToMove, isPromotionMove, parseUci } from '@/domain/ches
 import { usePrefs } from '@/state/prefs';
 import { boardImage, themeById, pieceUrl } from './themes';
 import type { Shape } from '@/domain/tree/moveTree';
+import type { CoachGrade } from '@/domain/coach/coach';
+import { GradeIcon } from '@/fx/GradeIcon';
+import { GRADE_TONE } from '@/fx/celebrate';
 
 export interface BoardProps {
   fen: string;
@@ -25,6 +28,12 @@ export interface BoardProps {
   coordinates?: boolean;
   className?: string;
   ariaLabel?: string;
+  /** A grade shown on a square (the coach's verdict on the last move). */
+  badge?: { square: string; grade: CoachGrade; id: string } | null;
+  /** Increment to shake the board, e.g. after a wrong puzzle move. */
+  shake?: number;
+  /** Called with the board element so effects can be placed on squares. */
+  onElement?: (el: HTMLDivElement | null) => void;
 }
 
 const BRUSH: Record<Shape['brush'], string> = { green: 'green', red: 'red', blue: 'blue', yellow: 'yellow', paleBlue: 'paleBlue', paleGrey: 'paleGrey' };
@@ -37,10 +46,14 @@ function fromDraw(s: DrawShape[]): Shape[] {
   return s.filter((x) => x.orig && x.brush).map((x) => ({ orig: x.orig as Square, dest: x.dest as Square | undefined, brush: (x.brush as Shape['brush']) ?? 'green' }));
 }
 
-export function Board({ fen, orientation, interactive = 'turn', lastMove, onMove, autoShapes, shapes, onShapesChange, coordinates, className, ariaLabel }: BoardProps) {
+export function Board({ fen, orientation, interactive = 'turn', lastMove, onMove, autoShapes, shapes, onShapesChange, coordinates, className, ariaLabel, badge, shake, onElement }: BoardProps) {
   const el = useRef<HTMLDivElement>(null);
   const api = useRef<Api | null>(null);
   const [promotion, setPromotion] = useState<{ from: Square; to: Square } | null>(null);
+  const [shaking, setShaking] = useState(false);
+  useEffect(() => {
+    if (shake) setShaking(true);
+  }, [shake]);
   const prefs = usePrefs((s) => s.prefs);
   const theme = themeById(prefs.boardTheme);
   const onMoveRef = useRef(onMove);
@@ -135,9 +148,28 @@ export function Board({ fen, orientation, interactive = 'turn', lastMove, onMove
   } as React.CSSProperties;
 
   const promoColor = sideToMove(fen);
+  const pos = badge ? squarePos(badge.square, orientation) : null;
+
   return (
-    <div className={`cl-board orientation-${orientation} ${className ?? ''}`} style={style} role="img" aria-label={ariaLabel ?? `Chess board, ${turn} to move`}>
+    <div
+      ref={onElement}
+      className={`cl-board orientation-${orientation} ${shaking ? 'fx-shake' : ''} ${className ?? ''}`}
+      onAnimationEnd={(e) => {
+        if (e.animationName === 'fx-shake') setShaking(false);
+      }}
+      style={style}
+      role="img"
+      aria-label={ariaLabel ?? `Chess board, ${turn} to move`}
+    >
       <div ref={el} className="h-full w-full" />
+      {badge && pos && (
+        <div key={badge.id} className="pointer-events-none absolute inset-0 z-10" aria-hidden>
+          <div className={`fx-square fx-square-${GRADE_TONE[badge.grade]}`} style={{ left: `${pos.col * 12.5}%`, top: `${pos.row * 12.5}%` }} />
+          <div className="fx-badge" style={{ left: `${(pos.col + 1) * 12.5}%`, top: `${pos.row * 12.5}%` }}>
+            <GradeIcon grade={badge.grade} className="h-full w-full text-[clamp(9px,1.6vw,15px)]" />
+          </div>
+        </div>
+      )}
       {promotion && (
         <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/30" onClick={() => { setPromotion(null); api.current?.set(config); }}>
           <div className="flex gap-1 rounded-sm bg-surface p-2 shadow-lg" role="dialog" aria-label="Choose promotion piece" onClick={(e) => e.stopPropagation()}>
@@ -162,6 +194,13 @@ export function Board({ fen, orientation, interactive = 'turn', lastMove, onMove
       )}
     </div>
   );
+}
+
+function squarePos(square: string, orientation: 'white' | 'black') {
+  const f = square.charCodeAt(0) - 97;
+  const r = Number(square[1]);
+  if (!(f >= 0 && f < 8 && r >= 1 && r <= 8)) return null;
+  return orientation === 'white' ? { col: f, row: 8 - r } : { col: 7 - f, row: r - 1 };
 }
 
 import { Chess } from 'chess.js';

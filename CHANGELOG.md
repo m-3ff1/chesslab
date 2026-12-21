@@ -2,6 +2,17 @@
 
 All notable changes are listed here. Versions follow semantic versioning.
 
+## 0.2.0 — 2026-12-21
+
+Practice that feels like a game.
+
+* Live move coach while playing the computer and on the analysis board: every move is graded in real time (Brilliant, Great, Best … Blunder) by a separate Stockfish worker, with a badge on the square, a short reason, a combo counter and session accuracy. Rules in docs/METRICS.md.
+* Effects that scale with quality: particle bursts, square glows and labels, bigger for better moves and growing with the combo. Errors get a muted reaction.
+* Puzzle celebrations: confetti on a solve, a shake on a wrong move, a rating change that pops, and an animated flame for streak and timed runs that changes colour as the run grows.
+* XP, levels and titles (Pawn to King), a daily goal ring and a day streak in the sidebar and the phone header, with a level-up celebration.
+* Synthesised sound effects (Web Audio, no audio files).
+* Settings: effects full, reduced (labels only) or off; sound; live coach. The system's reduce-motion setting turns particles off.
+
 ## 0.1.0 — 2026-12-19
 
 First public version.

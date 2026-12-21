@@ -8,6 +8,9 @@ import { useToasts } from '@/state/toast';
 import { useOnline } from './hooks';
 import { cx, IconButton, Loading } from '@/ui/primitives';
 import { Logo } from './Logo';
+import { FxLayer } from '@/fx/FxLayer';
+import { LevelUp } from '@/fx/LevelUp';
+import { ProgressBadge, ProgressPill } from '@/fx/ProgressBadge';
 
 function NavList({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
   return (
@@ -101,6 +104,7 @@ export function Layout() {
         <div className="min-h-0 flex-1 overflow-y-auto">
           <NavList collapsed={collapsed} />
         </div>
+        <ProgressBadge collapsed={collapsed} />
         {!online && (
           <div className={cx('flex items-center gap-2 border-t border-rule px-3 py-2 text-xs text-ink-2', collapsed && 'justify-center px-0')} title="Offline: online imports and the cloud explorer are unavailable">
             <WifiOff className="h-3.5 w-3.5" aria-hidden />
@@ -116,6 +120,7 @@ export function Layout() {
             <span className="font-serif text-md font-semibold">ChessLab</span>
           </NavLink>
           <div className="flex items-center gap-1">
+            <ProgressPill />
             {!online && <WifiOff className="h-4 w-4 text-ink-3" aria-label="Offline" />}
             <IconButton label="Open menu" onClick={() => setDrawer(true)}>
               <Menu className="h-5 w-5" />
@@ -151,11 +156,14 @@ export function Layout() {
                 <X className="h-5 w-5" />
               </IconButton>
             </div>
+            <ProgressBadge collapsed={false} />
             <NavList collapsed={false} onNavigate={() => setDrawer(false)} />
           </RDialog.Content>
         </RDialog.Portal>
       </RDialog.Root>
       <Toaster />
+      <LevelUp />
+      <FxLayer />
     </div>
   );
 }

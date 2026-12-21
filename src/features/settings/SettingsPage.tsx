@@ -72,6 +72,23 @@ export function SettingsPage() {
             </div>
           </Section>
 
+          <Section title="Coach and effects" aside="Rewards for good moves and solved puzzles">
+            <div className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
+              <Field label="Effects" hint="Reduced keeps labels and sounds without particles or motion. Your system's reduce-motion setting also turns particles off.">
+                <Select value={prefs.effects} onChange={(e) => update({ effects: e.target.value as typeof prefs.effects })}>
+                  <option value="full">Full: particles, flashes and labels</option>
+                  <option value="reduced">Reduced: labels only</option>
+                  <option value="off">Off</option>
+                </Select>
+              </Field>
+              <div className="flex flex-col gap-1 pt-5">
+                <Switch label="Sound effects" checked={prefs.sound} onChange={(v) => update({ sound: v })} />
+                <Switch label="Live move coach" checked={prefs.coach} onChange={(v) => update({ coach: v })} />
+              </div>
+            </div>
+            <p className="mt-2 text-xs text-ink-3">The coach rates each move you play against the computer or on the analysis board, using Stockfish at depth 13 in a separate worker. You earn XP for practice and never lose it. How grades and XP are worked out is in docs/METRICS.md.</p>
+          </Section>
+
           <Section title="Your accounts" aside="Used only to tell which side you played">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="Lichess username"><Input value={prefs.usernames.lichess} onChange={(e) => update((p) => ({ usernames: { ...p.usernames, lichess: e.target.value.trim() } }))} /></Field>

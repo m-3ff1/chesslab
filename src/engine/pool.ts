@@ -6,9 +6,10 @@ import type { AnalysisRequest, AnalysisSnapshot, EngineConfig } from './types';
 /**
  * Engines by role. "analysis" serves the interactive board, "batch" runs game
  * reviews and puzzle verification in the background, "play" picks moves for
- * the computer opponent. Each is a separate worker created on first use.
+ * the computer opponent, "coach" grades the user's moves as they are played.
+ * Each is a separate worker created on first use.
  */
-export type EngineSlot = 'analysis' | 'batch' | 'play';
+export type EngineSlot = 'analysis' | 'batch' | 'play' | 'coach';
 
 let wanted = { threads: 1, hashMb: 32 };
 const engines = new Map<EngineSlot, EngineClient>();

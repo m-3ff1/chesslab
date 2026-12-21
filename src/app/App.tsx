@@ -2,6 +2,7 @@ import { lazy, useEffect } from 'react';
 import { createHashRouter, RouterProvider } from 'react-router';
 import * as RTooltip from '@radix-ui/react-tooltip';
 import { Layout } from './Layout';
+import { useProgress } from '@/state/progress';
 import { usePrefs } from '@/state/prefs';
 import { toast } from '@/state/toast';
 import { RouteError } from './RouteError';
@@ -82,6 +83,7 @@ export function App() {
   const loaded = usePrefs((s) => s.loaded);
   useEffect(() => {
     void load();
+    void useProgress.getState().load();
     void registerServiceWorker();
   }, [load]);
   const pieceSet = usePrefs((s) => s.prefs.pieceSet);

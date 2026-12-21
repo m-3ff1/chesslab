@@ -12,6 +12,10 @@ import { PositionEditor } from '@/board/PositionEditor';
 import { EvalGraph, type EvalPoint } from '@/board/EvalGraph';
 import { useTree } from '@/board/useTree';
 import { useEngineAnalysis } from '@/board/useEngineAnalysis';
+import { useMoveCoach } from '@/features/coach/useMoveCoach';
+import { CoachPanel } from '@/features/coach/CoachPanel';
+import { celebrateGrade } from '@/fx/celebrate';
+import { squareCenter } from '@/fx/bus';
 import { useBoardKeys, useDocumentTitle } from '@/app/hooks';
 import { createTree, isOnMainline, mainlineFrom, pathTo, ROOT, type MoveTree } from '@/domain/tree/moveTree';
 import { START_FEN, validateFen, gameStatus, describeStatus, positionKey, sideToMove, pvToSan } from '@/domain/chess/position';
@@ -96,6 +100,22 @@ export function AnalysisPage() {
 
   const fen = t.node.fen;
   const view = useEngineAnalysis(fen, { enabled: engineOn, multipv, depth: prefs.engine.analysisDepth });
+  const coach = useMoveCoach(prefs.coach);
+  const boardEl = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (prefs.coach) coach.prepare(fen);
+  }, [fen, prefs.coach, coach]);
+  const playAndGrade = (uci: string) => {
+    const before = fen;
+    const existing = t.node.children.some((c) => t.tree.nodes[c]!.uci === uci);
+    t.play(uci);
+    // Replaying a move that is already in the tree is navigation, not a new decision.
+    if (existing || !prefs.coach) return;
+    void coach.grade(before, uci).then((g) => {
+      if (g) celebrateGrade(squareCenter(boardEl.current, g.square, orientation), g.grade, g.combo, g.xp);
+    });
+  };
+  const badge = prefs.coach && coach.latest && coach.latest.fenAfter === fen ? { square: coach.latest.square, grade: coach.latest.grade, id: coach.latest.id } : null;
   const top = view.snapshot?.lines[0] ?? null;
 
   // Record the latest evaluation for each visited node so the history graph fills in as you explore.
@@ -185,7 +205,9 @@ export function AnalysisPage() {
                 fen={fen}
                 orientation={orientation}
                 lastMove={t.node.uci}
-                onMove={t.play}
+                onMove={playAndGrade}
+                badge={badge}
+                onElement={(el) => (boardEl.current = el)}
                 autoShapes={[...bestArrow, ...secondArrows]}
                 shapes={t.node.shapes}
                 onShapesChange={(s) => t.dispatch({ type: 'shapes', id: t.cursor, shapes: s })}
@@ -234,6 +256,7 @@ export function AnalysisPage() {
           </label>
           <span className="text-sm font-semibold tabular">{formatScore(barScore)}</span>
         </div>
+        <CoachPanel latest={coach.latest} pending={coach.pending} session={coach.session} waitingFor="Play a move on the board and the coach rates it." />
         {engineOn && <EngineLines view={view} fen={fen} onPlayLine={(pv) => t.dispatch({ type: 'line', from: t.cursor, moves: pv.slice(0, 10) })} />}
         <div className="border-b border-rule px-3 py-1.5 text-xs text-ink-2">
           {opening ? (

@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Share2, Timer, Flame, CalendarDays, Target, Shapes, User, History, Bookmark, RotateCcw } from 'lucide-react';
 import { PuzzleSolver, type SolveResult } from './PuzzleSolver';
+import { StreakFlame } from '@/fx/StreakFlame';
 import { db } from '@/data/db';
 import { applyEffects, put } from '@/data/effects';
 import type { PuzzleRecord, TrainingItemRecord } from '@/data/models';
@@ -88,7 +89,12 @@ async function scheduleMissed(p: PuzzleRecord) {
 function RatingDelta({ d }: { d: { before: number; after: number | null } | null }) {
   if (!d || d.after === null) return null;
   const diff = Math.round(d.after - d.before);
-  return <span className={cx('text-sm font-medium tabular', diff >= 0 ? 'text-good' : 'text-blunder')}>{diff >= 0 ? `+${diff}` : diff} → {Math.round(d.after)}</span>;
+  return (
+    <span key={d.after} className={cx('coach-verdict inline-flex items-baseline gap-1.5 text-sm font-semibold tabular', diff >= 0 ? 'text-good' : 'text-blunder')}>
+      <span className="text-md">{diff >= 0 ? `▲ +${diff}` : `▼ ${diff}`}</span>
+      <span className="font-medium text-ink-2">rating {Math.round(d.after)}</span>
+    </span>
+  );
 }
 
 function RatedMode({ theme }: { theme: string | null }) {
@@ -185,11 +191,18 @@ function StreakMode() {
   if (!run.puzzle) return <div className="p-4"><Loading /></div>;
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between border-b border-rule px-4 py-1.5 text-sm"><span>Streak <span className="font-semibold tabular">{run.count}</span></span>{run.over && <Button size="sm" onClick={() => void start()}>Try again</Button>}</div>
+      <div className="flex items-center justify-between border-b border-rule px-4 py-1.5 text-sm">
+        <span className="flex items-center gap-3">
+          <StreakFlame count={run.count} size={30} label="puzzles in a row" />
+          <span className="text-xs text-ink-3">{run.over ? (run.count > 0 && run.count >= (best ?? 0) ? 'New best streak!' : `Best ${best ?? 0}`) : run.count >= 15 ? 'Blue-hot!' : run.count >= 8 ? 'On fire!' : `Best ${best ?? 0}`}</span>
+        </span>
+        {run.over && <Button size="sm" variant="primary" onClick={() => void start()}>Try again</Button>}
+      </div>
       <div className="min-h-0 flex-1">
         <PuzzleSolver
           puzzle={run.puzzle}
           showMeta={run.over}
+          streak={run.count}
           onResult={async (r) => {
             await recordAttempt({ puzzle: run.puzzle!, success: r.success, timeMs: r.timeMs, hintUsed: r.hintUsed, mode: 'streak', rated: false });
             if (r.success && !r.hintUsed) {
@@ -207,7 +220,7 @@ function StreakMode() {
 
 function TimedMode() {
   const best = useLiveQuery(async () => ((await db.meta.get('puzzleTimedBest'))?.value as number | undefined) ?? 0, []);
-  const [state, setState] = useState<{ endsAt: number; solved: number; misses: number; target: number; puzzle: PuzzleRecord | null } | null>(null);
+  const [state, setState] = useState<{ endsAt: number; solved: number; misses: number; run: number; target: number; puzzle: PuzzleRecord | null } | null>(null);
   const [now, setNow] = useState(Date.now());
   const finished = useRef(false);
   useEffect(() => {
@@ -230,7 +243,7 @@ function TimedMode() {
     const m = await loadManifest();
     for (const p of m.packs) await ensurePack(p.id);
     finished.current = false;
-    setState({ endsAt: Date.now() + 3 * 60_000, solved: 0, misses: 0, target: 900, puzzle: await pick(900) });
+    setState({ endsAt: Date.now() + 3 * 60_000, solved: 0, misses: 0, run: 0, target: 900, puzzle: await pick(900) });
   };
   if (!state || left === 0)
     return (
@@ -245,7 +258,7 @@ function TimedMode() {
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between border-b border-rule px-4 py-1.5 text-sm">
-        <span><span className="font-semibold tabular">{state.solved}</span> solved · {state.misses} missed</span>
+        <span className="flex items-center gap-3"><span><span className="font-semibold tabular">{state.solved}</span> solved · {state.misses} missed</span><StreakFlame count={state.run} size={22} label="in a row" /></span>
         <span className="font-semibold tabular">{Math.floor(left / 60000)}:{String(Math.floor((left % 60000) / 1000)).padStart(2, '0')}</span>
       </div>
       <div className="min-h-0 flex-1">
@@ -253,11 +266,12 @@ function TimedMode() {
           <PuzzleSolver
             puzzle={state.puzzle}
             showMeta={false}
+            streak={state.run}
             onResult={async (r) => {
               void recordAttempt({ puzzle: state.puzzle!, success: r.success, timeMs: r.timeMs, hintUsed: r.hintUsed, mode: 'timed', rated: false });
               const target = state.target + (r.success ? 40 : -20);
               const p = await pick(target);
-              setTimeout(() => setState((s) => s && { ...s, solved: s.solved + (r.success ? 1 : 0), misses: s.misses + (r.success ? 0 : 1), endsAt: r.success ? s.endsAt : s.endsAt - 10_000, target, puzzle: p }), r.success ? 400 : 900);
+              setTimeout(() => setState((s) => s && { ...s, solved: s.solved + (r.success ? 1 : 0), run: r.success && !r.hintUsed ? s.run + 1 : 0, misses: s.misses + (r.success ? 0 : 1), endsAt: r.success ? s.endsAt : s.endsAt - 10_000, target, puzzle: p }), r.success ? 400 : 900);
             }}
           />
         )}
@@ -285,6 +299,7 @@ function DailyMode() {
       <div className="min-h-0 flex-1">
         <PuzzleSolver
           puzzle={puzzle}
+          daily={!record?.solved}
           onResult={async (r) => {
             const first = !record;
             await recordAttempt({ puzzle, success: r.success, timeMs: r.timeMs, hintUsed: r.hintUsed, mode: 'daily', rated: first });
