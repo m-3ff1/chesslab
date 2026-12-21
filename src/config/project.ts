@@ -6,9 +6,9 @@
 export const PROJECT = {
   name: 'ChessLab',
   /** e.g. "https://github.com/you/chesslab" */
-  repositoryUrl: '',
+  repositoryUrl: 'https://github.com/m-3ff1/chesslab',
   /** e.g. "https://github.com/you/chesslab/issues" */
-  issuesUrl: '',
+  issuesUrl: 'https://github.com/m-3ff1/chesslab/issues',
   funding: {
     githubSponsors: '', // e.g. "https://github.com/sponsors/you"
     openCollective: '', // e.g. "https://opencollective.com/chesslab"

@@ -6,6 +6,8 @@ turns your mistakes into exercises, keeps your opening repertoire under spaced
 repetition, and builds a daily training plan from what it finds. There is no
 server and no account: your games and notes stay on your device.
 
+**Use it:** https://m-3ff1.github.io/chesslab/
+
 ![Game review: per-move classification, explanation and evaluation graph](docs/screenshots/review.png)
 
 ## What it does
