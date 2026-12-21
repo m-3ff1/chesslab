@@ -12,12 +12,21 @@ import { db } from '@/data/db';
 import { applyEffects } from '@/data/effects';
 import { emitFx, centerOf, squareCenter } from '@/fx/bus';
 import { useProgress } from '@/state/progress';
+import { puzzleStars, puzzleXpParts, type PuzzleXpParts } from '@/domain/progress/xp';
 
 export interface SolveResult {
   success: boolean;
   timeMs: number;
   hintUsed: boolean;
   alternative: boolean;
+  /** Reward details, for layouts that show their own celebration. */
+  xp: number;
+  parts: PuzzleXpParts;
+  /** Clean solves in a row including this one (0 after a miss or hint). */
+  run: number;
+  stars: 1 | 2 | 3 | 0;
+  /** Square of the last move played, where celebrations start. */
+  square: string | null;
 }
 
 type Phase = 'solving' | 'checking' | 'wrong' | 'solved' | 'shown';
@@ -32,6 +41,8 @@ export interface PuzzleSolveOptions {
   daily?: boolean;
   /** Clean solves in a row before this puzzle (streak, timed and feed modes); scales the celebration and XP. */
   streak?: number;
+  /** Skip the built-in celebration; the caller shows its own from the result. */
+  quiet?: boolean;
 }
 
 /**
@@ -40,7 +51,7 @@ export interface PuzzleSolveOptions {
  * afterwards. A different move is accepted when it mates, or when Stockfish
  * confirms it keeps a winning position (≥ 90% expected score) — see docs/METRICS.md.
  */
-export function usePuzzleSolve({ puzzle, onResult, daily = false, streak = 0 }: PuzzleSolveOptions) {
+export function usePuzzleSolve({ puzzle, onResult, daily = false, streak = 0, quiet = false }: PuzzleSolveOptions) {
   const solver = sideToMove(puzzle.fen);
   const [fen, setFen] = useState(puzzle.fen);
   const [last, setLast] = useState<string | null>(puzzle.lastMove);
@@ -67,14 +78,18 @@ export function usePuzzleSolve({ puzzle, onResult, daily = false, streak = 0 }: 
     setBookmarked(Boolean(puzzle.bookmarked));
   }, [puzzle]);
 
+  const lastSquare = useRef<string | null>(null);
   const report = useCallback(
     (success: boolean, alternative = false) => {
       if (reported.current) return;
       reported.current = true;
       const timeMs = Date.now() - started.current;
-      onResult({ success, timeMs, hintUsed: hint, alternative });
       const run = success && !hint ? streak + 1 : 0;
-      const xp = useProgress.getState().award({ kind: 'puzzle', success, hintUsed: hint, daily, streak: run });
+      const event = { kind: 'puzzle' as const, success, hintUsed: hint, daily, streak: run };
+      const xp = useProgress.getState().award(event);
+      const stars = success ? puzzleStars(timeMs, hint) : 0;
+      onResult({ success, timeMs, hintUsed: hint, alternative, xp, parts: puzzleXpParts(event), run, stars, square: lastSquare.current });
+      if (quiet) return;
       const c = centerOf(boardEl.current);
       if (success) {
         const big = daily || run >= 5;
@@ -88,7 +103,7 @@ export function usePuzzleSolve({ puzzle, onResult, daily = false, streak = 0 }: 
       }
       if (xp > 0) emitFx({ type: 'label', text: `+${xp} XP`, x: c.x, y: c.y + (success ? 30 : 0), tone: 'accent', size: 'md' });
     },
-    [hint, onResult, daily, streak],
+    [hint, onResult, daily, streak, quiet],
   );
 
   const play = (uci: string, f: string) => {
@@ -96,6 +111,7 @@ export function usePuzzleSolve({ puzzle, onResult, daily = false, streak = 0 }: 
     if (!r) return f;
     setFen(r.fen);
     setLast(uci);
+    lastSquare.current = uci.slice(2, 4);
     return r.fen;
   };
 

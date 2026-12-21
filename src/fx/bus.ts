@@ -10,7 +10,9 @@ export type FxEvent =
   | { type: 'burst'; preset: FxPreset; x: number; y: number; scale?: number }
   | { type: 'label'; text: string; x: number; y: number; tone: 'gold' | 'good' | 'accent' | 'warn' | 'bad' | 'ember'; size?: 'sm' | 'md' | 'lg' }
   | { type: 'sound'; name: SoundName; level?: number }
-  | { type: 'flash'; tone: 'gold' | 'good' | 'bad' };
+  | { type: 'flash'; tone: 'gold' | 'good' | 'bad' }
+  /** Glowing orbs fly from a point into a target (e.g. the XP counter); onArrive runs as each lands. */
+  | { type: 'orbs'; from: { x: number; y: number }; to: () => { x: number; y: number }; count: number; onArrive: (i: number) => void; onDone?: () => void };
 
 type Listener = (e: FxEvent) => void;
 const listeners = new Set<Listener>();

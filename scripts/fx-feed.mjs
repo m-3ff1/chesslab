@@ -24,10 +24,17 @@ async function solveCurrent(shot) {
     const sq = (s) => { const f = s.charCodeAt(0) - 97, r = Number(s[1]) - 1; const x = o === 'white' ? f : 7 - f, y = o === 'white' ? 7 - r : r; return { x: box.x + (x + .5) * box.width / 8, y: box.y + (y + .5) * box.height / 8 }; };
     const a = sq(pz.solution[i].slice(0, 2)), b = sq(pz.solution[i].slice(2, 4));
     await page.mouse.click(a.x, a.y); await page.mouse.click(b.x, b.y);
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(i + 2 >= pz.solution.length ? 0 : 700);
   }
-  if (shot) { await page.waitForTimeout(Number(process.env.SHOTWAIT ?? 0)); await page.screenshot({ path: `${out}/${shot}.png` }); }
-  await page.waitForTimeout(2600);
+  if (shot) {
+    let t = 0;
+    for (const at of (process.env.SHOTS ?? '0').split(',').map(Number)) {
+      await page.waitForTimeout(Math.max(0, at - t));
+      t = at;
+      await page.screenshot({ path: `${out}/${shot}_${at}.png` });
+    }
+  }
+  await page.waitForTimeout(Number(process.env.AFTER ?? 3800));
 }
 const count = Number(process.env.SOLVES ?? 2);
 for (let k = 0; k < count; k++) await solveCurrent(k === count - 1 ? `feed_solved${tag}` : null);

@@ -73,6 +73,9 @@ XP comes only from practice in ChessLab and is never taken away.
 | Puzzle missed | 2 |
 | Finished game against the computer (at least one move each) | 25, plus 5 × level for a win |
 
+**Stars** (puzzle feed): 3 for a solve without a hint in under 20 seconds,
+2 without a hint in under a minute, otherwise 1. They don't change XP.
+
 **Fever.** In the puzzle feed, streak and timed runs, clean solves in a row
 (no hint, no miss) multiply the base puzzle XP: ×2 from the 5th puzzle in a
 row, ×3 from the 10th. A miss, a hint or viewing the solution ends the run.

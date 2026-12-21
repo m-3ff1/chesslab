@@ -98,7 +98,7 @@ test('solving the daily puzzle celebrates and awards XP', async ({ page }) => {
   await expect(page.getByText(/32 of 100 XP today/)).toBeVisible();
 });
 
-test('the puzzle feed solves, stamps, counts XP and moves on', async ({ page }) => {
+test('the puzzle feed solves, shows the result card, counts XP and moves on', async ({ page }) => {
   await page.goto('./#/puzzles');
   const card = page.locator('section[data-puzzle-id]').filter({ hasText: 'Find the best move' }).first();
   await expect(card).toBeVisible({ timeout: 30_000 });
@@ -116,7 +116,9 @@ test('the puzzle feed solves, stamps, counts XP and moves on', async ({ page }) 
     await page.waitForTimeout(500);
     await clickMove(page, pz.solution[i]!.slice(0, 2), pz.solution[i]!.slice(2, 4), o);
   }
-  await expect(page.locator(`section[data-puzzle-id="${id}"] .stamp`)).toHaveText('SOLVED');
+  const result = page.locator(`section[data-puzzle-id="${id}"] .result-card`);
+  await expect(result).toContainText(/Perfect!|Nice!|Solved/);
+  await expect(result).toContainText('= +12 XP');
   await expect(page.getByText('1 solved')).toBeVisible();
   await expect(page.locator('.feed').getByText('+12 XP', { exact: true })).toBeVisible();
   // Auto-next scrolls to a different puzzle.

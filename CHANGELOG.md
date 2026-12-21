@@ -2,6 +2,12 @@
 
 All notable changes are listed here. Versions follow semantic versioning.
 
+## 0.3.1 — 2026-12-21
+
+* New solve moment in the puzzle feed, replacing the SOLVED stamp: a ripple of light across the squares from your last move, XP orbs that fly into the session counter (each one ticks it up, rising in pitch), and a result card with 1–3 stars for speed, the XP breakdown (base, fever, daily, run bonus), progress to the next fever level, a new-best-run banner, and Next with a countdown. Tap the card to stop the countdown or look at the board.
+* A miss shows the move you needed, with Try again, Solution and Next.
+* Reaching ×2 or ×3 fever gets its own burst.
+
 ## 0.3.0 — 2026-12-21
 
 * New default look, Arcade night: deep indigo, neon violet and pink, lime for wins, rounded Nunito type, glowing boards and chunky buttons. New Nebula and Synthwave boards. The original design stays in Settings as Classic light, dark or system. Saved settings that were still on the old defaults move to Arcade once; an explicit light or dark choice is kept.

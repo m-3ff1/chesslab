@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { award, dayStreak, feverMultiplier, EMPTY_PROGRESS, levelCost, levelOf, parseProgress, xpFor } from './xp';
+import { award, dayStreak, feverMultiplier, nextFever, puzzleStars, puzzleXpParts, EMPTY_PROGRESS, levelCost, levelOf, parseProgress, xpFor } from './xp';
 
 describe('levels', () => {
   it('starts at level 1 and rises with growing costs', () => {
@@ -55,5 +55,24 @@ describe('parseProgress', () => {
   it('drops invalid values', () => {
     expect(parseProgress({ xp: -5, days: { bad: 3, '2026-01-01': 'x', '2026-01-02': 4 } })).toEqual({ ...EMPTY_PROGRESS, days: { '2026-01-01': 0, '2026-01-02': 4 } });
     expect(parseProgress(null)).toEqual(EMPTY_PROGRESS);
+  });
+});
+
+describe('solve rewards', () => {
+  it('breaks puzzle XP into parts that add up', () => {
+    const p = puzzleXpParts({ kind: 'puzzle', success: true, hintUsed: false, daily: true, streak: 5 });
+    expect(p).toEqual({ base: 12, fever: 2, daily: 20, milestone: 10, total: 54 });
+    expect(p.total).toBe(xpFor({ kind: 'puzzle', success: true, hintUsed: false, daily: true, streak: 5 }));
+  });
+  it('gives stars for speed without hints', () => {
+    expect(puzzleStars(8_000, false)).toBe(3);
+    expect(puzzleStars(30_000, false)).toBe(2);
+    expect(puzzleStars(90_000, false)).toBe(1);
+    expect(puzzleStars(5_000, true)).toBe(1);
+  });
+  it('counts down to the next fever level', () => {
+    expect(nextFever(0)).toEqual({ need: 5, multiplier: 2 });
+    expect(nextFever(7)).toEqual({ need: 3, multiplier: 3 });
+    expect(nextFever(10)).toBeNull();
   });
 });

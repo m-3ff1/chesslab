@@ -2,7 +2,7 @@
  * Synthesised sound effects (Web Audio). No audio files are shipped, so
  * there is nothing to license and nothing extra to download.
  */
-export type SoundName = 'move' | 'capture' | 'check' | 'great' | 'best' | 'excellent' | 'good' | 'inaccuracy' | 'mistake' | 'blunder' | 'solve' | 'wrong' | 'streak' | 'levelup' | 'correct';
+export type SoundName = 'coin' | 'star' | 'whoosh' | 'move' | 'capture' | 'check' | 'great' | 'best' | 'excellent' | 'good' | 'inaccuracy' | 'mistake' | 'blunder' | 'solve' | 'wrong' | 'streak' | 'levelup' | 'correct';
 
 let ctx: AudioContext | null = null;
 function audio(): AudioContext | null {
@@ -45,6 +45,17 @@ function noise(c: AudioContext, at: number, dur: number, freq: number, gain: num
 }
 
 const SCORES: Record<SoundName, (c: AudioContext, t: number, out: AudioNode, level: number) => void> = {
+  // Pitch climbs with each orb collected, like coins.
+  coin: (c, t, o, level) => {
+    const n = 84 + Math.min(14, level);
+    tone(c, t, n, 0.09, 'square', 0.05, o);
+    tone(c, t + 0.045, n + 7, 0.14, 'triangle', 0.09, o);
+  },
+  star: (c, t, o, level) => {
+    const root = [76, 79, 84][Math.max(0, Math.min(2, level - 1))]!;
+    [root, root + 4, root + 7, root + 12].forEach((n, i) => tone(c, t + i * 0.03, n, 0.35, 'triangle', 0.12, o));
+  },
+  whoosh: (c, t, o) => noise(c, t, 0.25, 1200, 0.5, o),
   move: (c, t, o) => noise(c, t, 0.06, 1800, 0.9, o),
   capture: (c, t, o) => {
     noise(c, t, 0.09, 900, 1.2, o);

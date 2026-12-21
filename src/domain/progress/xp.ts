@@ -29,16 +29,46 @@ export function xpFor(e: XpEvent): number {
   switch (e.kind) {
     case 'move':
       return MOVE_XP[e.grade];
-    case 'puzzle': {
-      if (!e.success) return 2;
-      const base = e.hintUsed ? 5 : 12;
-      const daily = e.daily ? 20 : 0;
-      const milestone = e.streak > 0 && e.streak % 5 === 0 ? 2 * e.streak : 0;
-      return base * feverMultiplier(e.streak) + daily + milestone;
-    }
+    case 'puzzle':
+      return puzzleXpParts(e).total;
     case 'game':
       return 25 + (e.won ? 5 * e.level : 0);
   }
+}
+
+export interface PuzzleXpParts {
+  base: number;
+  fever: number;
+  daily: number;
+  milestone: number;
+  total: number;
+}
+
+/** The pieces of a puzzle's XP, for showing the breakdown after a solve. */
+export function puzzleXpParts(e: Extract<XpEvent, { kind: 'puzzle' }>): PuzzleXpParts {
+  if (!e.success) return { base: 2, fever: 1, daily: 0, milestone: 0, total: 2 };
+  const base = e.hintUsed ? 5 : 12;
+  const fever = feverMultiplier(e.streak);
+  const daily = e.daily ? 20 : 0;
+  const milestone = e.streak > 0 && e.streak % 5 === 0 ? 2 * e.streak : 0;
+  return { base, fever, daily, milestone, total: base * fever + daily + milestone };
+}
+
+/**
+ * Stars for a solved puzzle: 3 without a hint in under 20 seconds, 2 without
+ * a hint in under a minute, otherwise 1. (A wrong move already counts as a
+ * miss, so a solve never includes one.)
+ */
+export function puzzleStars(timeMs: number, hintUsed: boolean): 1 | 2 | 3 {
+  if (hintUsed) return 1;
+  return timeMs < 20_000 ? 3 : timeMs < 60_000 ? 2 : 1;
+}
+
+/** Clean solves still needed for the next fever level, or null at the top. */
+export function nextFever(run: number): { need: number; multiplier: number } | null {
+  if (run < 5) return { need: 5 - run, multiplier: 2 };
+  if (run < 10) return { need: 10 - run, multiplier: 3 };
+  return null;
 }
 
 /**

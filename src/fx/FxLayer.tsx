@@ -89,6 +89,48 @@ function draw(ctx: CanvasRenderingContext2D, p: Particle) {
 }
 
 /**
+ * Orbs fly on a curved path, staggered, and report each arrival. Without a
+ * layer (effects reduced or off) they "arrive" at once, so counters still
+ * update.
+ */
+function launchOrbs(e: Extract<FxEvent, { type: 'orbs' }>, layer: HTMLDivElement | null, sound: boolean) {
+  if (!layer || typeof layer.animate !== 'function') {
+    for (let i = 0; i < e.count; i++) e.onArrive(i);
+    e.onDone?.();
+    return;
+  }
+  let landed = 0;
+  for (let i = 0; i < e.count; i++) {
+    const orb = document.createElement('div');
+    orb.className = 'xp-orb';
+    layer.appendChild(orb);
+    const sx = e.from.x + (random() - 0.5) * 70;
+    const sy = e.from.y + (random() - 0.5) * 70;
+    const to = e.to();
+    const cx = (sx + to.x) / 2 + (random() - 0.5) * 260;
+    const cy = Math.min(sy, to.y) - 80 - random() * 140;
+    const pt = (t: number) => {
+      const u = 1 - t;
+      return { x: u * u * sx + 2 * u * t * cx + t * t * to.x, y: u * u * sy + 2 * u * t * cy + t * t * to.y };
+    };
+    const frames: Keyframe[] = [];
+    for (let k = 0; k <= 10; k++) {
+      const t = k / 10;
+      const p = pt(t * t * (3 - 2 * t));
+      frames.push({ transform: `translate(${p.x}px, ${p.y}px) scale(${k === 0 ? 0 : k === 1 ? 1.4 : 1 - t * 0.45})`, opacity: k === 0 ? 0 : 1, offset: t });
+    }
+    const anim = orb.animate(frames, { duration: 700 + random() * 250, delay: 120 + i * 85, easing: 'linear', fill: 'both' });
+    anim.onfinish = () => {
+      orb.remove();
+      e.onArrive(i);
+      if (sound) playSound('coin', landed);
+      landed++;
+      if (landed === e.count) e.onDone?.();
+    };
+  }
+}
+
+/**
  * The one place effects become pixels and sound. Respects the Effects and
  * Sound settings and the system "reduce motion" preference.
  */
@@ -96,6 +138,7 @@ export function FxLayer() {
   const effects = usePrefs((s) => s.prefs.effects);
   const sound = usePrefs((s) => s.prefs.sound);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const orbLayer = useRef<HTMLDivElement>(null);
   const particles = useRef<Particle[]>([]);
   const raf = useRef(0);
   const [labels, setLabels] = useState<Label[]>([]);
@@ -138,6 +181,10 @@ export function FxLayer() {
         if (sound && mode !== 'off') playSound(e.name, e.level);
         return;
       }
+      if (e.type === 'orbs') {
+        launchOrbs(e, mode === 'full' ? orbLayer.current : null, sound && mode !== 'off');
+        return;
+      }
       if (mode === 'off') return;
       if (e.type === 'label') {
         const id = ++labelSeq;
@@ -169,6 +216,7 @@ export function FxLayer() {
   return (
     <div className="pointer-events-none fixed inset-0 z-[60]" aria-hidden>
       <canvas ref={canvas} className="absolute inset-0 h-full w-full" />
+      <div ref={orbLayer} className="absolute inset-0" />
       {flash && <div key={flash.id} className={`fx-flash fx-flash-${flash.tone}`} onAnimationEnd={() => setFlash(null)} />}
       {labels.map((l) => (
         <div key={l.id} className={`fx-label fx-label-${l.tone} fx-label-${l.size} ${mode === 'reduced' ? 'fx-label-still' : ''}`} style={{ left: l.x, top: l.y }}>

@@ -32,6 +32,8 @@ export interface BoardProps {
   badge?: { square: string; grade: CoachGrade; id: string } | null;
   /** Increment to shake the board, e.g. after a wrong puzzle move. */
   shake?: number;
+  /** A ripple of light across the squares from one square, e.g. on a solve. */
+  wave?: { square: string; id: string; tone: 'win' | 'lose' } | null;
   /** Called with the board element so effects can be placed on squares. */
   onElement?: (el: HTMLDivElement | null) => void;
 }
@@ -46,7 +48,7 @@ function fromDraw(s: DrawShape[]): Shape[] {
   return s.filter((x) => x.orig && x.brush).map((x) => ({ orig: x.orig as Square, dest: x.dest as Square | undefined, brush: (x.brush as Shape['brush']) ?? 'green' }));
 }
 
-export function Board({ fen, orientation, interactive = 'turn', lastMove, onMove, autoShapes, shapes, onShapesChange, coordinates, className, ariaLabel, badge, shake, onElement }: BoardProps) {
+export function Board({ fen, orientation, interactive = 'turn', lastMove, onMove, autoShapes, shapes, onShapesChange, coordinates, className, ariaLabel, badge, shake, onElement, wave }: BoardProps) {
   const el = useRef<HTMLDivElement>(null);
   const api = useRef<Api | null>(null);
   const [promotion, setPromotion] = useState<{ from: Square; to: Square } | null>(null);
@@ -162,6 +164,7 @@ export function Board({ fen, orientation, interactive = 'turn', lastMove, onMove
       aria-label={ariaLabel ?? `Chess board, ${turn} to move`}
     >
       <div ref={el} className="h-full w-full" />
+      {wave && <WaveGrid key={wave.id} square={wave.square} tone={wave.tone} orientation={orientation} />}
       {badge && pos && (
         <div key={badge.id} className="pointer-events-none absolute inset-0 z-10" aria-hidden>
           <div className={`fx-square fx-square-${GRADE_TONE[badge.grade]}`} style={{ left: `${pos.col * 12.5}%`, top: `${pos.row * 12.5}%` }} />
@@ -192,6 +195,21 @@ export function Board({ fen, orientation, interactive = 'turn', lastMove, onMove
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function WaveGrid({ square, tone, orientation }: { square: string; tone: 'win' | 'lose'; orientation: 'white' | 'black' }) {
+  const o = squarePos(square, orientation) ?? { col: 3.5, row: 3.5 };
+  const cells = [];
+  for (let row = 0; row < 8; row++)
+    for (let col = 0; col < 8; col++) {
+      const d = Math.hypot(col - o.col, row - o.row);
+      cells.push(<div key={row * 8 + col} className="wave-cell" style={{ animationDelay: `${Math.round(d * 55)}ms` }} />);
+    }
+  return (
+    <div className={`wave-grid wave-${tone}`} aria-hidden>
+      {cells}
     </div>
   );
 }
